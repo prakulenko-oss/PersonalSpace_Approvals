@@ -1,8 +1,8 @@
 // @ts-nocheck
 /* Exit-інтерв'ю — прощальне опитування. 6 кроків, 5 обов'язкових питань (зі зірочкою, як у поточній формі).
    Банер і степер — за референсом; фон, рамки, шрифт і кольоровий NPS — наші. Усі ПІБ вигадані. */
-   import { useEffect, useMemo, useRef, useState } from 'react';
-   import { ArrowLeft, ArrowRight, Banknote, Building2, Check, ChevronDown, ClipboardList, FileCheck2, Heart, HeartHandshake, Info, Lock, LockKeyhole, MessageCircle, MessageSquareHeart, Send, ShieldCheck, Sparkles, TrendingUp, User, UserCog } from 'lucide-react';
+   import { useEffect, useRef, useState } from 'react';
+   import { ArrowLeft, ArrowRight, Banknote, Building2, Check, ChevronDown, ClipboardList, FileCheck2, Heart, HeartHandshake, Lock, LockKeyhole, MessageCircle, MessageSquareHeart, Send, ShieldCheck, Sparkles, TrendingUp, User, UserCog } from 'lucide-react';
    import { TopBar } from '../components/TopBar';
    import { Card, CardTitle, Chip, GhostButton, IconBubble, Pill, PrimaryButton, T } from './credit/ui';
    import heroPng from '../assets/exit/hero-exit-dialogue.png';
@@ -20,22 +20,19 @@
      { key: 'compliance', title: 'Комплаєнс', Icon: ShieldCheck, caption: 'Кілька питань за Кодексом поведінки VEON — конфіденційно' },
    ];
    const GROUP_ICONS = { env: Building2, pay: Banknote, growth: TrendingUp, personal: HeartHandshake, manager: UserCog };
-   const REQUIRED_TOTAL = 5;
    const plural = (n, one, few, many) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? one : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? few : many; };
-   const REQ_NOTE = ['4 обов’язкові питання. Інші відповіді — за бажанням.', 'Усі відповіді — за бажанням.', 'Усі відповіді — за бажанням.', '1 обов’язкове питання. Інші — за бажанням.', 'Усі відповіді — за бажанням.', 'Усі відповіді — за бажанням.'];
    
    /* ───── атоми форми ───── */
-   const Req = () => <span style={{ color: T.blue, fontWeight: 800 }} aria-label="обов’язкове">{'\u00A0*'}</span>;
-   const QLabel = ({ children, required, hint }) => (
+   const QLabel = ({ children, hint }) => (
      <div style={{ marginBottom: 10 }}>
-       <p style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: T.ink, lineHeight: 1.35 }}>{children}{required && <Req />}</p>
+       <p style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: T.ink, lineHeight: 1.35 }}>{children}</p>
        {hint && <p style={{ margin: '3px 0 0', fontSize: 12.5, color: T.muted }}>{hint}</p>}
      </div>
    );
-   const Q = ({ label, required, hint, children, error }) => (
+   const Q = ({ label, hint, children }) => (
      <div style={{ display: 'grid', gridTemplateRows: 'subgrid', gridRow: 'span 2', alignContent: 'start' }}>
-       <QLabel required={required} hint={hint}>{label}</QLabel>
-       <div style={{ alignSelf: 'end', paddingBottom: 18 }}>{children}{error && <p role="alert" style={{ margin: '8px 0 0', fontSize: 12.5, fontWeight: 600, color: '#98601d' }}>Оберіть відповідь на обов’язкове питання.</p>}</div>
+       <QLabel hint={hint}>{label}</QLabel>
+       <div style={{ alignSelf: 'end', paddingBottom: 18 }}>{children}</div>
      </div>
    );
    const ChipGroup = ({ options, value, onChange, locked }) => (
@@ -54,10 +51,10 @@
        style={{ width: '100%', resize: 'vertical', borderRadius: 12, background: '#fafcfe', padding: '12px 14px', fontSize: 14, outline: 'none', border: `1px solid ${T.line}`, color: T.ink, fontFamily: 'inherit', lineHeight: 1.5 }}
        onFocus={e => (e.currentTarget.style.borderColor = '#95d9f5')} onBlur={e => (e.currentTarget.style.borderColor = T.line)} />
    );
-   const Select = ({ value, onChange, options, locked, error }) => (
+   const Select = ({ value, onChange, options, locked }) => (
      <div style={{ position: 'relative' }}>
-       <select value={value} disabled={locked} onChange={e => onChange(e.target.value)} aria-invalid={Boolean(error)} className="ks-select"
-         style={{ width: '100%', appearance: 'none', WebkitAppearance: 'none', borderRadius: 12, background: '#fafcfe', padding: '12px 42px 12px 14px', fontSize: 14, outline: 'none', fontFamily: 'inherit', cursor: locked ? 'default' : 'pointer', border: `1px solid ${error ? '#c8872d' : value ? '#95d9f5' : T.line}`, color: value ? T.ink : T.muted, boxShadow: value ? '0 0 0 3px rgba(0,160,227,.08)' : 'none', transition: 'all .15s' }}>
+       <select value={value} disabled={locked} onChange={e => onChange(e.target.value)} className="ks-select"
+         style={{ width: '100%', appearance: 'none', WebkitAppearance: 'none', borderRadius: 12, background: '#fafcfe', padding: '12px 42px 12px 14px', fontSize: 14, outline: 'none', fontFamily: 'inherit', cursor: locked ? 'default' : 'pointer', border: `1px solid ${value ? '#95d9f5' : T.line}`, color: value ? T.ink : T.muted, boxShadow: value ? '0 0 0 3px rgba(0,160,227,.08)' : 'none', transition: 'all .15s' }}>
          <option value="">{locked ? 'Відповідь не надано' : 'Оберіть відповідь'}</option>
          {options.map(o => <option key={o} value={o}>{o}</option>)}
        </select>
@@ -129,16 +126,16 @@
    };
    
    /* ───── степер (за референсом: смужки + номер + назва) ───── */
-   const Stepper = ({ step, onJump, complete, attention }) => (
+   const Stepper = ({ step, onJump, complete }) => (
      <nav aria-label="Кроки анкети" style={{ display: 'grid', gridTemplateColumns: `repeat(${STEPS.length}, 1fr)`, gap: 10 }}>
        {STEPS.map((s, i) => {
-         const cur = i === step, done = complete[i], warn = attention && !done && !cur && [0, 3].includes(i);
+         const cur = i === step, done = complete[i];
          return (
            <button key={s.key} type="button" onClick={() => onJump(i)} aria-current={cur ? 'step' : undefined} style={{ minWidth: 0, padding: 8, borderRadius: 10, textAlign: 'left', background: 'transparent', border: 'none', cursor: 'pointer', fontFamily: 'inherit', transition: 'background .15s' }}
              onMouseEnter={e => (e.currentTarget.style.background = '#f4faff')} onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}>
-             <span style={{ display: 'block', height: 4, borderRadius: 99, marginBottom: 8, background: cur ? T.blue : done ? T.mint : warn ? '#f5b81f' : T.line, transition: 'background .3s' }} />
+             <span style={{ display: 'block', height: 4, borderRadius: 99, marginBottom: 8, background: cur ? T.blue : done ? T.mint : T.line, transition: 'background .3s' }} />
              <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-               <span style={{ display: 'grid', placeItems: 'center', width: 26, height: 26, flexShrink: 0, borderRadius: '50%', fontSize: 12, fontWeight: 800, background: cur ? T.blue : done ? T.mint050 : warn ? T.yellow050 : '#f1f5f9', color: cur ? '#fff' : done ? T.mintText : warn ? '#98601d' : T.muted }}>{done && !cur ? <Check size={14} /> : warn ? '!' : i + 1}</span>
+               <span style={{ display: 'grid', placeItems: 'center', width: 26, height: 26, flexShrink: 0, borderRadius: '50%', fontSize: 12, fontWeight: 800, background: cur ? T.blue : done ? T.mint050 : '#f1f5f9', color: cur ? '#fff' : done ? T.mintText : T.muted }}>{done && !cur ? <Check size={14} /> : i + 1}</span>
                <span style={{ fontSize: 12, fontWeight: 700, lineHeight: 1.2, color: cur ? T.navy : T.muted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.title}</span>
              </span>
            </button>
@@ -152,35 +149,24 @@
      const [a, setA] = useState<Answers>(() => { try { const s = sessionStorage.getItem(STORAGE_KEY); return s ? { ...EMPTY, ...JSON.parse(s) } : EMPTY; } catch { return EMPTY; } });
      const [step, setStep] = useState(0);
      const [sentAt, setSentAt] = useState<Date | null>(null);
-     const [errors, setErrors] = useState<string[]>([]);
-     const [attention, setAttention] = useState(false);
      const [visited, setVisited] = useState<boolean[]>(() => STEPS.map((_, i) => i === 0));
      const dialog = useRef<HTMLDialogElement>(null);
      const locked = Boolean(sentAt);
-     const patch = (next: Partial<Answers>) => { if (locked) return; setA(c => ({ ...c, ...next })); setErrors([]); };
+     const patch = (next: Partial<Answers>) => { if (locked) return; setA(c => ({ ...c, ...next })); };
      useEffect(() => { try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(a)); } catch { /* noop */ } }, [a]);
    
      const toggleIn = (arr, v) => arr.includes(v) ? arr.filter(x => x !== v) : [...arr, v];
      const toggleReason = (g, v) => patch({ reasons: { ...a.reasons, [g]: toggleIn(a.reasons[g] ?? [], v) } });
    
-     // обов'язкові (5 зі зірочкою) по кроках
-     const missingByStep = useMemo(() => ({
-       0: [!a.think && 'think', !a.decide && 'decide', !a.offer && 'offer', !a.search && 'search'].filter(Boolean),
-       1: [], 2: [],
-       3: [!a.contact && 'contact'].filter(Boolean), 4: [], 5: [],
-     }), [a]);
-     const requiredDone = REQUIRED_TOTAL - Object.values(missingByStep).flat().length;
-     const complete = STEPS.map((_, i) => visited[i] && i !== step && missingByStep[i].length === 0);
+     const complete = STEPS.map((_, i) => visited[i] && i !== step);
      const last = step === STEPS.length - 1;
    
      const focusTop = () => window.setTimeout(() => document.getElementById('step-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
-     const go = (target) => { if (target === step || target < 0 || target >= STEPS.length) return; setVisited(v => v.map((x, i) => x || i === target || i === step)); setStep(target); setErrors([]); focusTop(); };
-     const tryFinish = () => { const all = Object.entries(missingByStep).find(([, m]) => m.length); if (all) { const [s, m] = all; setAttention(true); setStep(Number(s)); setErrors(m); focusTop(); return; } dialog.current?.showModal(); };
+     const go = (target) => { if (target === step || target < 0 || target >= STEPS.length) return; setVisited(v => v.map((x, i) => x || i === target || i === step)); setStep(target); focusTop(); };
+     const tryFinish = () => dialog.current?.showModal();
      const submit = () => { dialog.current?.close(); setSentAt(new Date()); setStep(0); setVisited(STEPS.map(() => true)); try { sessionStorage.removeItem(STORAGE_KEY); sessionStorage.setItem('exit-interview-sent', '1'); } catch { /* noop */ } window.scrollTo({ top: 0, behavior: 'smooth' }); };
    
      const S = STEPS[step];
-     const err = id => errors.includes(id);
-     const ErrLine = ({ id }) => err(id) ? <p role="alert" style={{ margin: '8px 0 0', fontSize: 12.5, fontWeight: 600, color: '#98601d' }}>Оберіть відповідь на обов’язкове питання.</p> : null;
    
      return (
        <div style={{ height: '100vh', display: 'flex', flexDirection: 'column' }}>
@@ -215,9 +201,6 @@
              {/* МАЙСТЕР */}
              {(
                <>
-                 {!locked && (
-                   <p style={{ margin: '18px 0 0', fontSize: 12.5, color: T.muted }}><span style={{ color: T.blue, fontWeight: 800 }}>*</span> Лише {REQUIRED_TOTAL} обов’язкових питань. Решта — за бажанням. До надсилання можна повертатися й змінювати відповіді.</p>
-                 )}
    
                  <div id="step-card" style={{ marginTop: 14, scrollMarginTop: 16 }}>
                    <Card style={{ padding: 0, overflow: 'hidden' }}>
@@ -225,9 +208,9 @@
                      <div style={{ padding: '16px 24px', borderBottom: `1px solid ${T.line}` }}>
                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 12, flexWrap: 'wrap' }}>
                          <p style={{ margin: 0, fontSize: 13, fontWeight: 800, color: T.blue }}>Крок {step + 1} із {STEPS.length}</p>
-                         <p style={{ margin: 0, fontSize: 12, color: T.muted }}>{locked ? 'Перегляд відповідей' : `Обов’язкові питання: ${requiredDone} із ${REQUIRED_TOTAL}`}</p>
+                         <p style={{ margin: 0, fontSize: 12, color: T.muted }}>{locked ? 'Перегляд відповідей' : 'Усі відповіді — за бажанням'}</p>
                        </div>
-                       <Stepper step={step} onJump={go} complete={complete} attention={attention} />
+                       <Stepper step={step} onJump={go} complete={complete} />
                      </div>
    
                      {locked && (
@@ -242,17 +225,16 @@
                      )}
    
                      <div style={{ padding: '22px 24px' }}>
-                       <CardTitle title={S.title} caption={`${REQ_NOTE[step]} ${S.caption}`} aside={<IconBubble Icon={S.Icon} tone={step === 5 ? 'yellow' : step === 2 ? 'mint' : 'blue'} />} />
-                       {errors.length > 0 && <p role="alert" style={{ margin: '16px 0 0', display: 'flex', alignItems: 'flex-start', gap: 8, borderRadius: 12, padding: '10px 12px', fontSize: 13, background: T.yellow050, color: '#98601d' }}><Info size={16} style={{ flexShrink: 0, marginTop: 1 }} /> Щоб надіслати анкету, дайте відповідь на обов’язкові питання цього кроку. Без відповіді: {errors.length}.</p>}
+                       <CardTitle title={S.title} caption={S.caption} aside={<IconBubble Icon={S.Icon} tone={step === 5 ? 'yellow' : step === 2 ? 'mint' : 'blue'} />} />
    
                        <div key={step} className="ks-in" style={{ marginTop: 22 }}>
                          {/* 1 */}
                          {step === 0 && (
                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gridAutoRows: 'auto', columnGap: 28, rowGap: 8 }}>
-                             <Q required label="Як давно Ви почали думати про те, щоб покинути Компанію?" error={err('think')}><Select options={THINK_OPTIONS} value={a.think} onChange={v => patch({ think: v })} locked={locked} error={err('think')} /></Q>
-                             <Q required label="Як давно Ви прийняли рішення покинути Компанію?" error={err('decide')}><Select options={DECIDE_OPTIONS} value={a.decide} onChange={v => patch({ decide: v })} locked={locked} error={err('decide')} /></Q>
-                             <Q required label="Чи Ви наразі маєте пропозицію про роботу, яку прийняли/готові прийняти?" error={err('offer')}><YesNo value={a.offer} onChange={v => patch({ offer: v })} locked={locked} /></Q>
-                             <Q required label="Ви здійснювали активний пошук роботи?" error={err('search')}><YesNo value={a.search} onChange={v => patch({ search: v })} locked={locked} /></Q>
+                             <Q label="Як давно Ви почали думати про те, щоб покинути Компанію?"><Select options={THINK_OPTIONS} value={a.think} onChange={v => patch({ think: v })} locked={locked} /></Q>
+                             <Q label="Як давно Ви прийняли рішення покинути Компанію?"><Select options={DECIDE_OPTIONS} value={a.decide} onChange={v => patch({ decide: v })} locked={locked} /></Q>
+                             <Q label="Чи Ви наразі маєте пропозицію про роботу, яку прийняли/готові прийняти?"><YesNo value={a.offer} onChange={v => patch({ offer: v })} locked={locked} /></Q>
+                             <Q label="Ви здійснювали активний пошук роботи?"><YesNo value={a.search} onChange={v => patch({ search: v })} locked={locked} /></Q>
                            </div>
                          )}
                          {/* 2 */}
@@ -280,7 +262,7 @@
                                <Q label="Вкажіть сильні сторони Вашого керівника"><TextArea value={a.mgrStrengths} onChange={v => patch({ mgrStrengths: v })} placeholder="Що у нього/неї виходить особливо добре?" locked={locked} /></Q>
                                <Q label="Вкажіть зони для розвитку Вашого керівника"><TextArea value={a.mgrGrowth} onChange={v => patch({ mgrGrowth: v })} placeholder="Що могло б зробити роботу з ним/нею кращою?" locked={locked} /></Q>
                              </div>
-                             <div><QLabel required>Як часто Ви спілкувались з Вашим керівником, отримували зворотний зв’язок?</QLabel><ChipGroup options={CONTACT_OPTIONS} value={a.contact} onChange={v => patch({ contact: v })} locked={locked} /><ErrLine id="contact" /></div>
+                             <div><QLabel>Як часто Ви спілкувались з Вашим керівником, отримували зворотний зв’язок?</QLabel><ChipGroup options={CONTACT_OPTIONS} value={a.contact} onChange={v => patch({ contact: v })} locked={locked} /></div>
                            </div>
                          )}
                          {/* 5 */}
@@ -321,7 +303,7 @@
    
                      {/* футер кроку */}
                      <div style={{ padding: '16px 24px', borderTop: `1px solid ${T.line}`, background: '#fcfdff' }}>
-                       {last && !locked && <p style={{ margin: '0 0 12px', fontSize: 13, lineHeight: 1.5, color: T.muted }}><b style={{ color: T.navy }}>Перед надсиланням перевірте відповіді.</b> Можна повернутися до будь-якого кроку. Після надсилання редагування буде недоступним.</p>}
+                       {last && !locked && <p style={{ margin: '0 0 12px', fontSize: 13, lineHeight: 1.5, color: T.muted }}><b style={{ color: T.navy }}>Готові надіслати?</b> Можна повернутися до будь-якого кроку й щось додати. Після надсилання редагування буде недоступним.</p>}
                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
                          <div>{step > 0 && <GhostButton onClick={() => go(step - 1)}><ArrowLeft size={15} /> Назад</GhostButton>}</div>
                          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
