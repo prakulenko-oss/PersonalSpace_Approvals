@@ -2,7 +2,6 @@
 /* Погода в ІТ — арт і дрібні візуальні атоми: погодна сцена банера (5 станів),
    смайли оцінок, маскот Wi-Fi. Стилі анімацій інжектуються раз (патерн credit/ui). */
 import { useId } from 'react';
-import { T } from '../credit/ui';
 
 /* ───────── Анімації сцени та маскота ───────── */
 const CSS = `
@@ -21,8 +20,28 @@ const CSS = `
   .ksw-action .ksw-drift{transform-box:fill-box;transform-origin:center;animation:ksw-drift 1.45s cubic-bezier(.21,.72,.26,1) 1 both}
   @keyframes ksw-hop{0%{transform:translateY(0)}35%{transform:translateY(-9px)}70%{transform:translateY(2px)}100%{transform:translateY(0)}}
   .ksw-hop{animation:ksw-hop .5s ease-out}
+  .ksw-face{transition:all .15s;background:#fff;border:1px solid #d7e5f2;color:#0072a8;cursor:pointer}
+  .ksw-face:hover{border-color:#00A0E3;background:#e6f6fd;transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,160,227,.25)}
+  .ksw-face[aria-pressed=true]{background:#e6f6fd;border-color:#b6e4f8;color:#0072a8}
+  .ksw-face[aria-pressed=true]:hover{background:#cfeefb;border-color:#00A0E3}
+  .ksw-face:active{transform:scale(.96)}
+  .ksw-face:focus-visible{outline:2px solid #00A0E3;outline-offset:2px}
+  @keyframes ksw-land{from{opacity:0;transform:translate(12px,-10px) scale(.65)}to{opacity:1;transform:none}}
+  @keyframes ksw-ring{0%{transform:scale(.35);opacity:.7}100%{transform:scale(1.35);opacity:0}}
+  .ksw-target{position:relative;display:grid;place-items:center;width:21px;height:21px;flex:none}
+  .ksw-target i,.ksw-target b{position:absolute;inset:0;margin:auto;border-radius:50%;pointer-events:none}
+  .ksw-target i{width:6px;height:6px;background:#0072a8;animation:ksw-land .3s cubic-bezier(.18,.68,.28,1) both}
+  .ksw-target b{width:17px;height:17px;border:2px solid #00A0E3;opacity:0;animation:ksw-ring .44s .18s ease-out both}
+  .ksw-hero{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.9fr) auto;gap:24px;align-items:center}
+  .ksw-mood{border-left:1px solid #abcbe2;padding-left:22px}
+  @media(max-width:960px){
+    .ksw-hero{grid-template-columns:1fr;gap:14px}
+    .ksw-mood{border-left:0;border-top:1px solid #abcbe2;padding:12px 0 0}
+  }
   @media(prefers-reduced-motion:reduce){
-    .ksw-action .ksw-bolt,.ksw-action .ksw-drops path,.ksw-action .ksw-cloud,.ksw-action .ksw-halo,.ksw-action .ksw-rays,.ksw-action .ksw-drift,.ksw-hop{animation:none!important}
+    .ksw-action .ksw-bolt,.ksw-action .ksw-drops path,.ksw-action .ksw-cloud,.ksw-action .ksw-halo,.ksw-action .ksw-rays,.ksw-action .ksw-drift,.ksw-hop,.ksw-target i,.ksw-target b{animation:none!important}
+    .ksw-target i{opacity:1}
+    .ksw-face:hover{transform:none}
   }
 `;
 if (typeof document !== 'undefined') {
@@ -125,16 +144,22 @@ export const Face = ({ value, size = 30 }) => (
 
 export const FaceButton = ({ value, active, onClick, size = 56, labelPrefix = '' }) => (
   <button
-    type="button" aria-label={`${labelPrefix}${value} — ${MOODS[value - 1]}`} aria-pressed={active} onClick={onClick}
-    style={{
-      display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2,
-      width: size, height: size, borderRadius: 12, cursor: 'pointer', fontFamily: 'inherit', transition: 'all .15s',
-      border: `1px solid ${active ? T.blue : T.cardLine}`, background: active ? T.blue : '#fff', color: active ? '#fff' : T.blueText,
-      boxShadow: active ? '0 6px 16px rgba(0,160,227,.3)' : 'none',
-    }}
+    type="button" className="ksw-face" aria-label={`${labelPrefix}${value} — ${MOODS[value - 1]}`} aria-pressed={active} onClick={onClick}
+    style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, width: size, height: size, borderRadius: 12, fontFamily: 'inherit' }}
   >
     <Face value={value} size={size * 0.52} />
     <span style={{ fontSize: 11, fontWeight: 700 }}>{value}</span>
+  </button>
+);
+
+/* Чип «Влучити в тему» з анімацією влучання (крапка + кільце) */
+export const TopicChip = ({ label, active, onClick, Icon }) => (
+  <button type="button" onClick={onClick} aria-pressed={active} className={active ? 'ks-chip ks-chip-active' : 'ks-chip'} style={{ gap: 6 }}>
+    <span className="ksw-target" aria-hidden="true">
+      <Icon size={15} />
+      {active && <><i /><b /></>}
+    </span>
+    {label}
   </button>
 );
 

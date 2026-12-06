@@ -4,10 +4,10 @@
    оцінка системи за 4 критеріями, відгуки з підписом, «Ви сказали — ми робимо»,
    топ-10 систем і демо фактичної доступності. Усі дані умовні, нічого не надсилається. */
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, BookOpen, Check, CloudSun, Headset, LayoutGrid, MessageSquarePlus, RotateCcw, ShieldCheck, Sparkles, Wifi } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, CloudSun, Crosshair, Headset, LayoutGrid, MessageSquarePlus, RotateCcw, ShieldCheck, Sparkles, Wifi } from 'lucide-react';
 import { TopBar } from '../components/TopBar';
 import { Card, CardTitle, Chip, GhostButton, IconBubble, Pill, PrimaryButton, T, TONE } from './credit/ui';
-import { FaceButton, SCENES, WeatherArt, WifiMascot } from './it-feedback/art';
+import { FaceButton, SCENES, TopicChip, WeatherArt, WifiMascot } from './it-feedback/art';
 import { DeskDialog, FeedbackDialog, SystemDialog } from './it-feedback/dialogs';
 import { Rankings } from './it-feedback/rankings';
 import { average, axes, fmt, statuses, themes } from './it-feedback/data';
@@ -17,25 +17,27 @@ const STATUS_TONE = ['blue', 'yellow', 'mint'];
 const AVERAGE_LEVEL = Math.round(average);
 const REACTION_MS = 2500;
 
-/* ───── Hero: світлий банер Кабінету з погодною сценою ───── */
+/* ───── Hero: світлий банер Кабінету з погодною сценою та настроєм ───── */
 function Hero({ score, source, impulse }) {
   return (
     <section className="ks-in" style={{ position: 'relative', overflow: 'hidden', borderRadius: 16, background: 'linear-gradient(100deg,#ffffff 0%,#f6faff 40%,#eaf4fd 75%,#e2f0fb 100%)', border: '1px solid #e3eefb', boxShadow: T.shadow }}>
-      <span aria-hidden className="ks-hero-art" style={{ pointerEvents: 'none', position: 'absolute', top: '50%', right: '8%', width: 380, height: 380, transform: 'translateY(-50%)', borderRadius: '50%', background: 'radial-gradient(circle,rgba(127,214,245,.26) 0%,transparent 65%)' }} />
-      <span aria-hidden className="ks-float-c ks-d1 ks-hero-art" style={{ pointerEvents: 'none', position: 'absolute', top: 30, right: '42%', width: 12, height: 12, borderRadius: '50%', background: T.yellow, opacity: 0.85 }} />
-      <span aria-hidden className="ks-float-b ks-d3 ks-hero-art" style={{ pointerEvents: 'none', position: 'absolute', bottom: 40, right: '46%', width: 8, height: 8, borderRadius: '50%', background: T.blue, opacity: 0.7 }} />
-      <div className="ks-hero-grid" style={{ position: 'relative', padding: '24px 48px' }}>
+      <span aria-hidden className="ks-hero-art" style={{ pointerEvents: 'none', position: 'absolute', top: '50%', right: '18%', width: 380, height: 380, transform: 'translateY(-50%)', borderRadius: '50%', background: 'radial-gradient(circle,rgba(127,214,245,.26) 0%,transparent 65%)' }} />
+      <div className="ksw-hero" style={{ position: 'relative', padding: '24px 48px' }}>
         <div>
           <p style={{ margin: 0, display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 11.5, fontWeight: 800, letterSpacing: '.09em', textTransform: 'uppercase', color: '#295b83' }}><CloudSun size={15} /> Зворотний звʼязок про ІТ</p>
           <h1 style={{ margin: '6px 0 0', fontSize: 30, lineHeight: 1.15, fontWeight: 800, letterSpacing: '-.01em', color: T.navy }}>Погода в ІТ</h1>
           <p style={{ margin: '8px 0 0', maxWidth: 460, fontSize: 15.5, lineHeight: 1.5, color: '#4a5b71' }}>Оцініть, як працюють ІТ-сервіси, і подивіться, що змінюється завдяки відгукам колег.</p>
-          <div style={{ marginTop: 14, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
-            <Pill tone="blue" bold>Настрій колег: {fmt(average)} із 5 · 30 днів</Pill>
-            <span style={{ fontSize: 12.5, color: T.muted }}>Публічна дошка — у планах</span>
-          </div>
         </div>
         <div className="ks-hero-art" style={{ position: 'relative', width: '100%', display: 'grid', justifyItems: 'center' }}>
           <WeatherArt score={score} source={source} impulse={impulse} />
+        </div>
+        <div className="ksw-mood">
+          <p style={{ margin: 0, fontSize: 12, fontWeight: 700, color: '#174369' }}>Настрій колег <span style={{ color: '#45647e', fontWeight: 500 }}>· 30 днів</span></p>
+          <p style={{ margin: '2px 0 0', fontVariantNumeric: 'tabular-nums' }}>
+            <strong style={{ fontSize: 34, fontWeight: 800, letterSpacing: '-.02em', color: T.navy }}>{fmt(average)}</strong>
+            <span style={{ marginLeft: 6, fontSize: 14, fontWeight: 600, color: '#45647e' }}>із 5</span>
+          </p>
+          <p style={{ margin: '6px 0 0', fontSize: 12, color: T.muted, whiteSpace: 'nowrap' }}>Публічна дошка — у планах</p>
         </div>
       </div>
     </section>
@@ -99,14 +101,14 @@ function QuickRating({ onRate }) {
             <p style={{ margin: '0 0 6px', fontSize: 13.5, fontWeight: 700, color: T.ink }}>Коментар (необовʼязково)</p>
             {low && <p style={{ margin: '0 0 6px', fontSize: 12, color: T.muted }}>Два-три слова про те, що саме пішло не так, дуже допоможуть команді розібратись.</p>}
             <textarea value={comment} maxLength={300} rows={3} onChange={e => setComment(e.target.value)} placeholder="Що вплинуло на вашу оцінку?"
-              style={{ width: '100%', boxSizing: 'border-box', resize: 'vertical', borderRadius: 10, border: `1px solid ${T.cardLine}`, padding: '10px 13px', fontSize: 14, fontFamily: 'inherit', color: T.ink, outlineColor: T.blue }} />
+              style={{ width: '100%', boxSizing: 'border-box', resize: 'vertical', borderRadius: 10, border: `1px solid ${T.line}`, padding: '10px 13px', fontSize: 14, fontFamily: 'inherit', color: T.ink, outlineColor: T.blue }} />
           </div>
           <div>
             <p style={{ margin: '0 0 6px', fontSize: 13.5, fontWeight: 700, color: T.ink }}>Влучити в тему <span style={{ fontWeight: 500, color: T.muted }}>· за бажанням, можна кілька</span></p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }} role="group" aria-label="Теми оцінки">
               {axes.map(label => {
                 const active = topics.includes(label);
-                return <Chip key={label} active={active} onClick={() => setTopics(active ? topics.filter(t => t !== label) : [...topics, label])}>{active && <Check size={13} style={{ marginRight: 4 }} />}{label}</Chip>;
+                return <TopicChip key={label} label={label} Icon={Crosshair} active={active} onClick={() => setTopics(active ? topics.filter(t => t !== label) : [...topics, label])} />;
               })}
             </div>
           </div>
@@ -126,11 +128,11 @@ const WIFI_PROGRESS = ['Маскот шукає сигнал.', 'Роутер з
 function WifiBreak() {
   const [step, setStep] = useState(0);
   return (
-    <Card delay={120}>
-      <CardTitle title="Пауза на хвилину" caption="Допоможіть ІТ-маскоту повернути Wi-Fi за три кроки. Просто для настрою." aside={<IconBubble Icon={Wifi} tone="mint" size={36} />} />
-      <div style={{ marginTop: 14, display: 'grid', justifyItems: 'center', gap: 10, borderRadius: 12, border: `1px solid ${TONE.mint.bg}`, background: TONE.mint.soft, padding: '14px 16px' }}>
+    <Card delay={160} style={{ padding: 18 }}>
+      <CardTitle title="Пауза на хвилину" caption="Допоможіть ІТ-маскоту повернути Wi-Fi. Просто для настрою." aside={<IconBubble Icon={Wifi} tone="mint" size={34} />} />
+      <div style={{ marginTop: 12, display: 'grid', justifyItems: 'center', gap: 10, borderRadius: 12, border: `1px solid ${TONE.mint.bg}`, background: TONE.mint.soft, padding: '12px 14px' }}>
         <WifiMascot step={step} />
-        <p role="status" style={{ margin: 0, fontSize: 12.5, fontWeight: 600, color: T.mintText }}>{WIFI_PROGRESS[step]} {step} із {WIFI_STEPS.length}.</p>
+        <p role="status" style={{ margin: 0, fontSize: 12.5, fontWeight: 600, color: T.mintText, textAlign: 'center' }}>{WIFI_PROGRESS[step]} {step} із {WIFI_STEPS.length}.</p>
         {step < WIFI_STEPS.length
           ? <PrimaryButton onClick={() => setStep(step + 1)}>{WIFI_STEPS[step]}</PrimaryButton>
           : <GhostButton onClick={() => setStep(0)}><RotateCcw size={14} /> Зіграти ще раз</GhostButton>}
@@ -147,6 +149,10 @@ function SectionHead({ title, caption }) {
     </div>
   );
 }
+
+const RailCard = ({ children, style }) => (
+  <div style={{ display: 'flex', alignItems: 'center', gap: 12, borderRadius: 12, padding: '14px 16px', background: '#fff', border: `1px solid ${T.cardLine}`, boxShadow: T.shadow, ...style }}>{children}</div>
+);
 
 /* ───── Сторінка ───── */
 export const ItFeedback = () => {
@@ -185,35 +191,47 @@ export const ItFeedback = () => {
 
           <SectionHead title="Ваш голос" caption="Оцінка за хвилину — або детальніше про конкретну систему" />
           <div className="ks-grid-2">
-            <QuickRating onRate={rate} />
-            <div style={{ display: 'grid', gap: 14, alignContent: 'start' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, borderRadius: 12, padding: '14px 16px', background: TONE.yellow.soft, border: `1px solid ${TONE.yellow.bg}` }}>
-                <IconBubble Icon={Headset} tone="yellow" size={38} />
-                <div style={{ minWidth: 0, flex: 1 }}>
-                  <p style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: T.ink }}>Щось не працює?</p>
-                  <p style={{ margin: '2px 0 0', fontSize: 12.5, color: T.muted }}>Термінові проблеми й заявки — у Service Desk.</p>
-                </div>
-                <GhostButton onClick={e => open('desk', e)}>Перейти</GhostButton>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, borderRadius: 12, padding: '14px 16px', background: '#fff', border: `1px solid ${T.cardLine}`, boxShadow: T.shadow }}>
+            <div style={{ display: 'grid', gap: 16, alignContent: 'start' }}>
+              <QuickRating onRate={rate} />
+              <RailCard>
                 <IconBubble Icon={LayoutGrid} tone="blue" size={38} />
                 <div style={{ minWidth: 0, flex: 1 }}>
                   <p style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: T.ink }}>Оцінити конкретну систему</p>
                   <p style={{ margin: '2px 0 0', fontSize: 12.5, color: T.muted }}>4 критерії: {axes.join(' · ').toLowerCase()}</p>
                 </div>
                 <GhostButton onClick={e => open('system', e)}>Обрати</GhostButton>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, borderRadius: 12, padding: '14px 16px', background: '#fff', border: `1px solid ${T.cardLine}`, boxShadow: T.shadow }}>
+              </RailCard>
+            </div>
+            <div style={{ display: 'grid', gap: 14, alignContent: 'start' }}>
+              <RailCard style={{ background: TONE.yellow.soft, border: `1px solid ${TONE.yellow.bg}`, boxShadow: 'none' }}>
+                <IconBubble Icon={Headset} tone="yellow" size={38} />
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <p style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: T.ink }}>Щось не працює?</p>
+                  <p style={{ margin: '2px 0 0', fontSize: 12.5, color: T.muted }}>Термінові проблеми й заявки — у Service Desk.</p>
+                </div>
+                <GhostButton onClick={e => open('desk', e)}>Перейти</GhostButton>
+              </RailCard>
+              <RailCard>
                 <IconBubble Icon={MessageSquarePlus} tone="mint" size={38} />
                 <div style={{ minWidth: 0, flex: 1 }}>
                   <p style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: T.ink }}>Залишити відгук</p>
                   <p style={{ margin: '2px 0 0', fontSize: 12.5, color: T.muted }}>Пропозиція, зауваження або подяка — без оцінки.</p>
                 </div>
                 <GhostButton onClick={e => open('feedback', e)}>Написати <ArrowRight size={14} /></GhostButton>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '4px 4px 0', fontSize: 13, color: T.muted }}>
+              </RailCard>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '0 4px', fontSize: 13, color: T.muted }}>
                 <BookOpen size={15} /> Порадник з ІТ <Pill tone="grey">У планах</Pill>
               </div>
+              <RailCard style={{ alignItems: 'flex-start', background: '#f8fbff' }}>
+                <IconBubble Icon={ShieldCheck} tone="blue" size={34} />
+                <div style={{ minWidth: 0 }}>
+                  <p style={{ margin: 0, fontSize: 13.5, fontWeight: 700, color: T.ink }}>Як працює приватність</p>
+                  <p style={{ margin: '4px 0 0', fontSize: 12.5, lineHeight: 1.5, color: '#4a5b71' }}>
+                    Відгуки та оцінки <strong>не анонімні</strong> — ІТ може повернутись за деталями. Публічно — лише зведені показники, без імен і текстів. У рейтингу система зʼявляється від 5 відповідей. У прототипі нічого не надсилається.
+                  </p>
+                </div>
+              </RailCard>
+              <WifiBreak />
             </div>
           </div>
 
@@ -238,20 +256,6 @@ export const ItFeedback = () => {
 
           <SectionHead title="У фокусі ІТ" caption="Системи, яким зараз потрібна найбільша увага" />
           <Rankings />
-
-          <SectionHead title="Приватність і правила" caption="Коротко про те, як це працює" />
-          <div className="ks-grid-2c">
-            <Card style={{ display: 'grid', gap: 10, alignContent: 'start' }}>
-              <CardTitle title="Як працює приватність" aside={<IconBubble Icon={ShieldCheck} tone="blue" size={36} />} />
-              <p style={{ margin: '6px 0 0', fontSize: 13.5, lineHeight: 1.55, color: '#4a5b71' }}>
-                Відгуки та оцінки <strong>не анонімні</strong> — так команда ІТ може повернутись до вас за деталями.
-                Публічно показуються лише зведені показники й теми, без імен і текстів.
-                Оцінка системи зʼявляється в рейтингу від 5 відповідей за період.
-              </p>
-              <p style={{ margin: 0, fontSize: 12, color: T.muted }}>У цьому прототипі нічого нікуди не надсилається, всі цифри умовні.</p>
-            </Card>
-            <WifiBreak />
-          </div>
 
         </div>
       </div>

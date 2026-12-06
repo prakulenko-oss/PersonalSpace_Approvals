@@ -7,7 +7,7 @@ import { Chip, GhostButton, PrimaryButton, T } from '../credit/ui';
 import { FaceButton } from './art';
 import { accessibleSystems, axes, catalog, catalogByName, fmt, getSystemRating, hasDemoAccess, ratingCount, systemRatingPeriods, types } from './data';
 
-const field = { width: '100%', boxSizing: 'border-box', borderRadius: 10, border: `1px solid ${T.cardLine}`, padding: '10px 13px', fontSize: 14, fontFamily: 'inherit', color: T.ink, background: '#fff', outlineColor: T.blue };
+const field = { width: '100%', boxSizing: 'border-box', borderRadius: 10, border: `1px solid ${T.line}`, padding: '10px 13px', fontSize: 14, fontFamily: 'inherit', color: T.ink, background: '#fff', outlineColor: T.blue };
 const Label = ({ children, hint }) => (
   <div style={{ margin: '0 0 7px' }}>
     <p style={{ margin: 0, fontSize: 13.5, fontWeight: 700, color: T.ink }}>{children}</p>
@@ -219,7 +219,7 @@ export function FeedbackDialog({ open, onClose }) {
           <Catalog selected={system} onSelect={setSystem} optional />
           <div>
             <Label>Ваш відгук</Label>
-            <textarea value={comment} onChange={e => { setComment(e.target.value); if (e.target.value.trim()) setError(false); }} rows={4} maxLength={600} placeholder="Розкажіть, що сталося або що можна покращити." style={{ ...field, resize: 'vertical', borderColor: error ? '#d13438' : T.cardLine }} />
+            <textarea value={comment} onChange={e => { setComment(e.target.value); if (e.target.value.trim()) setError(false); }} rows={4} maxLength={600} placeholder="Розкажіть, що сталося або що можна покращити." style={{ ...field, resize: 'vertical', borderColor: error ? '#d13438' : T.line }} />
             {error && <p role="alert" style={{ margin: '5px 0 0', fontSize: 12.5, fontWeight: 700, color: '#a21e26' }}>Додайте текст відгуку.</p>}
           </div>
           <Note><strong>Від вашого імені: С. Хоменко (демо).</strong> {SIGN_NOTE.feedback}</Note>
