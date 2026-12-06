@@ -1,9 +1,9 @@
 // @ts-nocheck
-/* Погода в ІТ — діалоги «Оцінити систему», «Залишити відгук», «Service Desk».
-   Нативний <dialog class="ks-credit"> (стилі бекдропа — у credit/ui), атоми й токени Кабінету. */
-import { useEffect, useRef, useState } from 'react';
+/* Погода в ІТ — форми «Оцінити систему» і «Залишити відгук» (inline-панелі в основній колонці,
+   зручніше за модалку на мобільних) та модалка Service Desk. Атоми й токени Кабінету. */
+import { useRef, useState } from 'react';
 import { Check, ChevronRight, Info, LifeBuoy, Search, Star, X } from 'lucide-react';
-import { Chip, GhostButton, PrimaryButton, T } from '../credit/ui';
+import { Card, CardTitle, Chip, GhostButton, PrimaryButton, T } from '../credit/ui';
 import { FaceButton } from './art';
 import { accessibleSystems, axes, catalog, catalogByName, fmt, getSystemRating, hasDemoAccess, ratingCount, systemRatingPeriods, types } from './data';
 
@@ -82,50 +82,40 @@ function Catalog({ selected, onSelect, optional }) {
   );
 }
 
-/* ───── Оболонка нативного діалога ───── */
-function Shell({ open, onClose, title, children, width = 560 }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    const d = ref.current;
-    if (!d) return;
-    if (open && !d.open) d.showModal();
-    if (!open && d.open) d.close();
-  }, [open]);
+/* ───── Оболонка inline-панелі ───── */
+function Panel({ title, caption, onClose, children }) {
   return (
-    <dialog ref={ref} className="ks-credit" onClose={onClose} onClick={e => { if (e.target === ref.current) onClose(); }}
-      style={{ width: `min(${width}px, calc(100vw - 28px))`, maxHeight: 'calc(100dvh - 36px)', border: 'none', borderRadius: 16, padding: 0, boxShadow: T.shadowLg, color: T.ink }}>
-      <div style={{ padding: '20px 24px 24px', overflowY: 'auto', maxHeight: 'calc(100dvh - 36px)', boxSizing: 'border-box' }}>
-        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, marginBottom: 14 }}>
-          <h2 style={{ margin: 0, fontSize: 19, fontWeight: 800, color: T.navy }}>{title}</h2>
-          <button type="button" onClick={onClose} aria-label="Закрити" style={{ display: 'grid', placeItems: 'center', width: 32, height: 32, flexShrink: 0, borderRadius: 8, border: `1px solid ${T.line}`, background: '#fff', color: T.muted, cursor: 'pointer' }}><X size={16} /></button>
-        </div>
-        {children}
-      </div>
-    </dialog>
+    <Card className="ksw-panel" style={{ scrollMarginTop: 16 }}>
+      <CardTitle title={title} caption={caption}
+        aside={<button type="button" onClick={onClose} aria-label="Згорнути" style={{ display: 'grid', placeItems: 'center', width: 32, height: 32, flexShrink: 0, borderRadius: 8, border: `1px solid ${T.line}`, background: '#fff', color: T.muted, cursor: 'pointer' }}><X size={16} /></button>} />
+      <div style={{ marginTop: 14 }}>{children}</div>
+    </Card>
   );
 }
+
+const Done = ({ title, onClose, extra }) => (
+  <div style={{ display: 'grid', gap: 12 }}>
+    <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', borderRadius: 10, background: T.mint050, padding: '12px 14px' }}>
+      <Check size={20} color={T.mintText} style={{ flexShrink: 0, marginTop: 1 }} />
+      <div>
+        <p style={{ margin: 0, fontSize: 14.5, fontWeight: 700 }}>{title}</p>
+        <p style={{ margin: '3px 0 0', fontSize: 12.5, color: T.muted }}>Нічого не надіслано. Публічні показники не змінилися.</p>
+      </div>
+    </div>
+    {extra}
+    <div style={{ display: 'flex', justifyContent: 'flex-end' }}><PrimaryButton onClick={onClose}>Готово</PrimaryButton></div>
+  </div>
+);
 
 const SIGN_NOTE = { system: 'Оцінка підписана — команда ІТ зможе уточнити деталі напряму. Публічно — лише зведені показники.', feedback: 'Команда ІТ зможе уточнити деталі напряму. Ім’я й текст не з’являться публічно.' };
 
-/* ───── Діалог: Service Desk ───── */
-export function DeskDialog({ open, onClose }) {
-  return (
-    <Shell open={open} onClose={onClose} title="Звернення до Service Desk" width={480}>
-      <p style={{ margin: '0 0 12px', fontSize: 14, lineHeight: 1.5, color: '#4a5b71' }}>Якщо сервіс не працює або потрібна термінова допомога — звертайтеся до Service Desk. Ця сторінка збирає відгуки, а не реєструє інциденти.</p>
-      <Note Icon={LifeBuoy}>У прототипі посилання на внутрішній Service Desk ще не підключено.</Note>
-      <div style={{ marginTop: 16, display: 'flex', justifyContent: 'flex-end' }}><PrimaryButton onClick={onClose}>Зрозуміло</PrimaryButton></div>
-    </Shell>
-  );
-}
-
-/* ───── Діалог: оцінка системи за 4 критеріями ───── */
-export function SystemDialog({ open, onClose }) {
+/* ───── Панель: оцінка системи за 4 критеріями ───── */
+export function SystemPanel({ onClose }) {
   const [system, setSystem] = useState('');
   const [ratings, setRatings] = useState({});
   const [comment, setComment] = useState('');
   const [done, setDone] = useState(false);
   const [error, setError] = useState('');
-  useEffect(() => { if (!open) { setSystem(''); setRatings({}); setComment(''); setDone(false); setError(''); } }, [open]);
   const lowAxes = axes.some(axis => ratings[axis] >= 1 && ratings[axis] <= 3);
   const submit = () => {
     if (!system || !axes.every(axis => ratings[axis])) { setError('Оберіть систему й оцініть усі чотири критерії.'); return; }
@@ -133,22 +123,17 @@ export function SystemDialog({ open, onClose }) {
   };
   const rating = system ? getSystemRating(system) : null;
   return (
-    <Shell open={open} onClose={onClose} title={done ? 'Дякуємо за оцінку' : 'Оцінити систему'}>
+    <Panel title="Оцінити конкретну систему" caption="Оберіть систему й оцініть її за чотирма критеріями" onClose={onClose}>
       {done ? (
-        <div style={{ display: 'grid', gap: 12 }}>
-          <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', borderRadius: 10, background: T.mint050, padding: '12px 14px' }}>
-            <Check size={20} color={T.mintText} style={{ flexShrink: 0, marginTop: 1 }} />
-            <div>
-              <p style={{ margin: 0, fontSize: 14.5, fontWeight: 700 }}>Оцінку для «{system}» зафіксовано в демо</p>
-              <p style={{ margin: '3px 0 0', fontSize: 12.5, color: T.muted }}>Нічого не надіслано. Публічні показники не змінилися.</p>
+        <Done
+          title={`Оцінку для «${system}» зафіксовано в демо`} onClose={onClose}
+          extra={
+            <div style={{ borderRadius: 10, border: `1px solid ${T.line}`, background: '#f8fbff', padding: '12px 14px' }}>
+              <p style={{ margin: 0, fontSize: 14, fontWeight: 700 }}>{system} {rating && <span style={{ fontWeight: 600, color: T.blueText }}>· {fmt(rating.mean)} із 5</span>}</p>
+              <p style={{ margin: '3px 0 0', fontSize: 12, color: T.muted }}>{rating ? `Середня за останні 30 днів · ${ratingCount(rating.count)}` : 'Ще недостатньо оцінок за останні 30 днів.'}</p>
             </div>
-          </div>
-          <div style={{ borderRadius: 10, border: `1px solid ${T.line}`, background: '#f8fbff', padding: '12px 14px' }}>
-            <p style={{ margin: 0, fontSize: 14, fontWeight: 700 }}>{system} {rating && <span style={{ fontWeight: 600, color: T.blueText }}>· {fmt(rating.mean)} із 5</span>}</p>
-            <p style={{ margin: '3px 0 0', fontSize: 12, color: T.muted }}>{rating ? `Середня за останні 30 днів · ${ratingCount(rating.count)}` : 'Ще недостатньо оцінок за останні 30 днів.'}</p>
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'flex-end' }}><PrimaryButton onClick={onClose}>Зрозуміло</PrimaryButton></div>
-        </div>
+          }
+        />
       ) : (
         <div style={{ display: 'grid', gap: 14 }}>
           <Catalog selected={system} onSelect={name => { setSystem(name); setRatings({}); setComment(''); setError(''); }} optional={false} />
@@ -179,35 +164,25 @@ export function SystemDialog({ open, onClose }) {
           </div>
         </div>
       )}
-    </Shell>
+    </Panel>
   );
 }
 
-/* ───── Діалог: відгук / пропозиція / подяка ───── */
-export function FeedbackDialog({ open, onClose }) {
+/* ───── Панель: відгук / пропозиція / подяка ───── */
+export function FeedbackPanel({ onClose }) {
   const [type, setType] = useState(types[0]);
   const [system, setSystem] = useState('');
   const [comment, setComment] = useState('');
   const [done, setDone] = useState(false);
   const [error, setError] = useState(false);
-  useEffect(() => { if (!open) { setType(types[0]); setSystem(''); setComment(''); setDone(false); setError(false); } }, [open]);
   const submit = () => {
     if (!comment.trim()) { setError(true); return; }
     setDone(true);
   };
   return (
-    <Shell open={open} onClose={onClose} title={done ? 'Дякуємо за відгук' : 'Залишити відгук'}>
+    <Panel title="Залишити відгук" caption="Пропозиція, зауваження або подяка — без оцінки" onClose={onClose}>
       {done ? (
-        <div style={{ display: 'grid', gap: 12 }}>
-          <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', borderRadius: 10, background: T.mint050, padding: '12px 14px' }}>
-            <Check size={20} color={T.mintText} style={{ flexShrink: 0, marginTop: 1 }} />
-            <div>
-              <p style={{ margin: 0, fontSize: 14.5, fontWeight: 700 }}>{type}: відгук зафіксовано в демо</p>
-              <p style={{ margin: '3px 0 0', fontSize: 12.5, color: T.muted }}>Нічого не надіслано. Публічні показники не змінилися.</p>
-            </div>
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'flex-end' }}><PrimaryButton onClick={onClose}>Зрозуміло</PrimaryButton></div>
-        </div>
+        <Done title={`${type}: відгук зафіксовано в демо`} onClose={onClose} />
       ) : (
         <div style={{ display: 'grid', gap: 14 }}>
           <div>
@@ -229,6 +204,29 @@ export function FeedbackDialog({ open, onClose }) {
           </div>
         </div>
       )}
-    </Shell>
+    </Panel>
+  );
+}
+
+/* ───── Модалка Service Desk (коротке підтвердження — тут модалка доречна) ───── */
+export function DeskDialog({ open, onClose }) {
+  const ref = useRef(null);
+  if (ref.current) {
+    if (open && !ref.current.open) ref.current.showModal();
+    if (!open && ref.current.open) ref.current.close();
+  }
+  return (
+    <dialog ref={el => { ref.current = el; if (el && open && !el.open) el.showModal(); }} className="ks-credit" onClose={onClose} onClick={e => { if (e.target === ref.current) onClose(); }}
+      style={{ width: 'min(480px, calc(100vw - 28px))', border: 'none', borderRadius: 16, padding: 0, boxShadow: T.shadowLg, color: T.ink }}>
+      <div style={{ padding: '20px 24px 24px' }}>
+        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, marginBottom: 14 }}>
+          <h2 style={{ margin: 0, fontSize: 19, fontWeight: 800, color: T.navy }}>Звернення до Service Desk</h2>
+          <button type="button" onClick={onClose} aria-label="Закрити" style={{ display: 'grid', placeItems: 'center', width: 32, height: 32, flexShrink: 0, borderRadius: 8, border: `1px solid ${T.line}`, background: '#fff', color: T.muted, cursor: 'pointer' }}><X size={16} /></button>
+        </div>
+        <p style={{ margin: '0 0 12px', fontSize: 14, lineHeight: 1.5, color: '#4a5b71' }}>Якщо сервіс не працює або потрібна термінова допомога — звертайтеся до Service Desk. Ця сторінка збирає відгуки, а не реєструє інциденти.</p>
+        <Note Icon={LifeBuoy}>У прототипі посилання на внутрішній Service Desk ще не підключено.</Note>
+        <div style={{ marginTop: 16, display: 'flex', justifyContent: 'flex-end' }}><PrimaryButton onClick={onClose}>Зрозуміло</PrimaryButton></div>
+      </div>
+    </dialog>
   );
 }

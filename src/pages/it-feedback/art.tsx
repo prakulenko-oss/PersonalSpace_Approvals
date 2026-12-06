@@ -33,6 +33,10 @@ const CSS = `
   .ksw-target i{width:6px;height:6px;background:#0072a8;animation:ksw-land .3s cubic-bezier(.18,.68,.28,1) both}
   .ksw-target b{width:17px;height:17px;border:2px solid #00A0E3;opacity:0;animation:ksw-ring .44s .18s ease-out both}
   .ksw-hero{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.9fr) auto;gap:24px;align-items:center}
+  .ksw-main-grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}
+  .ksw-entry-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:960px){.ksw-main-grid{grid-template-columns:1fr}}
+  @media(max-width:640px){.ksw-entry-row{grid-template-columns:1fr}}
   .ksw-mood{border-left:1px solid #abcbe2;padding-left:22px}
   @media(max-width:960px){
     .ksw-hero{grid-template-columns:1fr;gap:14px}

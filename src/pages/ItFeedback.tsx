@@ -4,11 +4,11 @@
    оцінка системи за 4 критеріями, відгуки з підписом, «Ви сказали — ми робимо»,
    топ-10 систем і демо фактичної доступності. Усі дані умовні, нічого не надсилається. */
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, BookOpen, Check, CloudSun, Crosshair, Headset, LayoutGrid, MessageSquarePlus, RotateCcw, ShieldCheck, Sparkles, Wifi } from 'lucide-react';
+import { BookOpen, Check, CloudSun, Crosshair, Headset, LayoutGrid, MessageSquarePlus, RotateCcw, ShieldCheck, Sparkles, Wifi } from 'lucide-react';
 import { TopBar } from '../components/TopBar';
 import { Card, CardTitle, Chip, GhostButton, IconBubble, Pill, PrimaryButton, T, TONE } from './credit/ui';
 import { FaceButton, SCENES, TopicChip, WeatherArt, WifiMascot } from './it-feedback/art';
-import { DeskDialog, FeedbackDialog, SystemDialog } from './it-feedback/dialogs';
+import { DeskDialog, FeedbackPanel, SystemPanel } from './it-feedback/dialogs';
 import { Rankings } from './it-feedback/rankings';
 import { average, axes, fmt, statuses, themes } from './it-feedback/data';
 
@@ -159,9 +159,14 @@ export const ItFeedback = () => {
   const [{ round, score }, setRating] = useState({ round: 0, score: 0 });
   const [preview, setPreview] = useState(null); // { score, replay }
   const [reaction, setReaction] = useState(false);
-  const [dialog, setDialog] = useState(null); // 'system' | 'feedback' | 'desk'
+  const [desk, setDesk] = useState(false);
+  const [panel, setPanel] = useState(null); // 'system' | 'feedback' | null
   const trigger = useRef(null);
   const [filter, setFilter] = useState(null);
+
+  useEffect(() => {
+    if (panel) window.setTimeout(() => document.querySelector('.ksw-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+  }, [panel]);
 
   useEffect(() => {
     if (!reaction) return;
@@ -171,8 +176,9 @@ export const ItFeedback = () => {
 
   const rate = next => { setPreview(null); setReaction(true); setRating(v => ({ round: v.round + 1, score: next })); };
   const previewWeather = next => { setReaction(false); setPreview(v => next === null ? null : { score: next, replay: (v?.replay ?? 0) + 1 }); };
-  const open = (name, e) => { trigger.current = e.currentTarget; setDialog(name); };
-  const close = () => { setDialog(null); requestAnimationFrame(() => trigger.current?.focus()); };
+  const togglePanel = name => setPanel(p => (p === name ? null : name));
+  const openDesk = e => { trigger.current = e.currentTarget; setDesk(true); };
+  const closeDesk = () => { setDesk(false); requestAnimationFrame(() => trigger.current?.focus()); };
 
   const visible = filter === null ? themes.slice(0, 3) : themes.filter(t => t.status === filter);
   const heroScore = preview?.score ?? (reaction ? score : AVERAGE_LEVEL);
@@ -190,17 +196,29 @@ export const ItFeedback = () => {
           <WeatherDemoSwitch preview={preview?.score ?? null} isAverage={!preview && !reaction} onPreview={previewWeather} />
 
           <SectionHead title="Ваш голос" caption="Оцінка за хвилину — або детальніше про конкретну систему" />
-          <div className="ks-grid-2">
+          <div className="ksw-main-grid">
             <div style={{ display: 'grid', gap: 16, alignContent: 'start' }}>
               <QuickRating onRate={rate} />
-              <RailCard>
-                <IconBubble Icon={LayoutGrid} tone="blue" size={38} />
-                <div style={{ minWidth: 0, flex: 1 }}>
-                  <p style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: T.ink }}>Оцінити конкретну систему</p>
-                  <p style={{ margin: '2px 0 0', fontSize: 12.5, color: T.muted }}>4 критерії: {axes.join(' · ').toLowerCase()}</p>
-                </div>
-                <GhostButton onClick={e => open('system', e)}>Обрати</GhostButton>
-              </RailCard>
+              <div className="ksw-entry-row">
+                <RailCard>
+                  <IconBubble Icon={LayoutGrid} tone="blue" size={38} />
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <p style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: T.ink }}>Оцінити конкретну систему</p>
+                    <p style={{ margin: '2px 0 0', fontSize: 12.5, color: T.muted }}>4 критерії: {axes.join(' · ').toLowerCase()}</p>
+                  </div>
+                  <GhostButton onClick={() => togglePanel('system')} aria-expanded={panel === 'system'}>{panel === 'system' ? 'Згорнути' : 'Обрати'}</GhostButton>
+                </RailCard>
+                <RailCard>
+                  <IconBubble Icon={MessageSquarePlus} tone="mint" size={38} />
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <p style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: T.ink }}>Залишити відгук</p>
+                    <p style={{ margin: '2px 0 0', fontSize: 12.5, color: T.muted }}>Пропозиція, зауваження або подяка.</p>
+                  </div>
+                  <GhostButton onClick={() => togglePanel('feedback')} aria-expanded={panel === 'feedback'}>{panel === 'feedback' ? 'Згорнути' : 'Написати'}</GhostButton>
+                </RailCard>
+              </div>
+              {panel === 'system' && <SystemPanel onClose={() => setPanel(null)} />}
+              {panel === 'feedback' && <FeedbackPanel onClose={() => setPanel(null)} />}
             </div>
             <div style={{ display: 'grid', gap: 14, alignContent: 'start' }}>
               <RailCard style={{ background: TONE.yellow.soft, border: `1px solid ${TONE.yellow.bg}`, boxShadow: 'none' }}>
@@ -209,15 +227,7 @@ export const ItFeedback = () => {
                   <p style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: T.ink }}>Щось не працює?</p>
                   <p style={{ margin: '2px 0 0', fontSize: 12.5, color: T.muted }}>Термінові проблеми й заявки — у Service Desk.</p>
                 </div>
-                <GhostButton onClick={e => open('desk', e)}>Перейти</GhostButton>
-              </RailCard>
-              <RailCard>
-                <IconBubble Icon={MessageSquarePlus} tone="mint" size={38} />
-                <div style={{ minWidth: 0, flex: 1 }}>
-                  <p style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: T.ink }}>Залишити відгук</p>
-                  <p style={{ margin: '2px 0 0', fontSize: 12.5, color: T.muted }}>Пропозиція, зауваження або подяка — без оцінки.</p>
-                </div>
-                <GhostButton onClick={e => open('feedback', e)}>Написати <ArrowRight size={14} /></GhostButton>
+                <GhostButton onClick={openDesk}>Перейти</GhostButton>
               </RailCard>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '0 4px', fontSize: 13, color: T.muted }}>
                 <BookOpen size={15} /> Порадник з ІТ <Pill tone="grey">У планах</Pill>
@@ -260,9 +270,7 @@ export const ItFeedback = () => {
         </div>
       </div>
 
-      <SystemDialog open={dialog === 'system'} onClose={close} />
-      <FeedbackDialog open={dialog === 'feedback'} onClose={close} />
-      <DeskDialog open={dialog === 'desk'} onClose={close} />
+      <DeskDialog open={desk} onClose={closeDesk} />
     </div>
   );
 };
