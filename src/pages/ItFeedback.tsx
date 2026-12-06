@@ -1,146 +1,266 @@
-import { Button, Field, FluentProvider, Textarea, webLightTheme } from '@fluentui/react-components';
-import { ArrowDown, ArrowRight, BookOpen, ChartNoAxesCombined, Check, CloudSun, Headset, LayoutGrid, MessageSquarePlus, ArrowUpRight } from 'lucide-react';
-import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react';
+// @ts-nocheck
+/* Погода в ІТ — зворотний звʼязок про якість ІТ-сервісів.
+   Настрій колег = погода над горою: банер із 5 сценами, швидка оцінка одним кліком,
+   оцінка системи за 4 критеріями, відгуки з підписом, «Ви сказали — ми робимо»,
+   топ-10 систем і демо фактичної доступності. Усі дані умовні, нічого не надсилається. */
+import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, BookOpen, Check, CloudSun, Headset, LayoutGrid, MessageSquarePlus, RotateCcw, ShieldCheck, Sparkles, Wifi } from 'lucide-react';
 import { TopBar } from '../components/TopBar';
-import { WifiBreak } from './it-feedback/sidebar';
-import { SystemRankings } from './it-feedback/system-rankings';
-import { TopicPicker } from './it-feedback/topic-picker';
-import { FeedbackDialog, type Mode } from './it-feedback/forms';
-import { BannerPreviewControls, CabinetWeather, weatherSceneLabels } from './it-feedback/cabinet-weather';
-import { Face, moods, Status } from './it-feedback/visuals';
-import { average, fmt, statuses, themes } from './it-feedback/data';
-import './it-feedback/it-feedback.css';
-import './it-feedback/it-cabinet-weather.css';
+import { Card, CardTitle, Chip, GhostButton, IconBubble, Pill, PrimaryButton, T, TONE } from './credit/ui';
+import { FaceButton, SCENES, WeatherArt, WifiMascot } from './it-feedback/art';
+import { DeskDialog, FeedbackDialog, SystemDialog } from './it-feedback/dialogs';
+import { Rankings } from './it-feedback/rankings';
+import { average, axes, fmt, statuses, themes } from './it-feedback/data';
 
-const theme = { ...webLightTheme, fontFamilyBase: 'Onest, system-ui, sans-serif', colorBrandBackground: '#0B63C4', colorBrandBackgroundHover: '#0955A8', colorBrandBackgroundPressed: '#002B5C', colorStrokeFocus2: '#0B63C4' };
-const confirmations = ['Схоже, сьогодні було непросто. Дякуємо, що сказали.', 'Дякуємо, що розповіли, що варто покращити.', 'Дякуємо! Оцінку враховано в демо.', 'Раді, що ІТ-сервіси допомогли. Дякуємо!', 'Чудово, що все спрацювало! Дякуємо за оцінку.'];
-const averageLevel = Math.round(average);
-const weatherReactionMs = 2500;
+const CONFIRMATIONS = ['Схоже, сьогодні було непросто. Дякуємо, що сказали.', 'Дякуємо, що розповіли, що варто покращити.', 'Дякуємо! Оцінку враховано в демо.', 'Раді, що ІТ-сервіси допомогли. Дякуємо!', 'Чудово, що все спрацювало! Дякуємо за оцінку.'];
+const STATUS_TONE = ['blue', 'yellow', 'mint'];
+const AVERAGE_LEVEL = Math.round(average);
+const REACTION_MS = 2500;
 
-function QuickRating({ onRate }: { onRate: (score: number) => void }) {
+/* ───── Hero: світлий банер Кабінету з погодною сценою ───── */
+function Hero({ score, source, impulse }) {
+  return (
+    <section className="ks-in" style={{ position: 'relative', overflow: 'hidden', borderRadius: 16, background: 'linear-gradient(100deg,#ffffff 0%,#f6faff 40%,#eaf4fd 75%,#e2f0fb 100%)', border: '1px solid #e3eefb', boxShadow: T.shadow }}>
+      <span aria-hidden className="ks-hero-art" style={{ pointerEvents: 'none', position: 'absolute', top: '50%', right: '8%', width: 380, height: 380, transform: 'translateY(-50%)', borderRadius: '50%', background: 'radial-gradient(circle,rgba(127,214,245,.26) 0%,transparent 65%)' }} />
+      <span aria-hidden className="ks-float-c ks-d1 ks-hero-art" style={{ pointerEvents: 'none', position: 'absolute', top: 30, right: '42%', width: 12, height: 12, borderRadius: '50%', background: T.yellow, opacity: 0.85 }} />
+      <span aria-hidden className="ks-float-b ks-d3 ks-hero-art" style={{ pointerEvents: 'none', position: 'absolute', bottom: 40, right: '46%', width: 8, height: 8, borderRadius: '50%', background: T.blue, opacity: 0.7 }} />
+      <div className="ks-hero-grid" style={{ position: 'relative', padding: '24px 48px' }}>
+        <div>
+          <p style={{ margin: 0, display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 11.5, fontWeight: 800, letterSpacing: '.09em', textTransform: 'uppercase', color: '#295b83' }}><CloudSun size={15} /> Зворотний звʼязок про ІТ</p>
+          <h1 style={{ margin: '6px 0 0', fontSize: 30, lineHeight: 1.15, fontWeight: 800, letterSpacing: '-.01em', color: T.navy }}>Погода в ІТ</h1>
+          <p style={{ margin: '8px 0 0', maxWidth: 460, fontSize: 15.5, lineHeight: 1.5, color: '#4a5b71' }}>Оцініть, як працюють ІТ-сервіси, і подивіться, що змінюється завдяки відгукам колег.</p>
+          <div style={{ marginTop: 14, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+            <Pill tone="blue" bold>Настрій колег: {fmt(average)} із 5 · 30 днів</Pill>
+            <span style={{ fontSize: 12.5, color: T.muted }}>Публічна дошка — у планах</span>
+          </div>
+        </div>
+        <div className="ks-hero-art" style={{ position: 'relative', width: '100%', display: 'grid', justifyItems: 'center' }}>
+          <WeatherArt score={score} source={source} impulse={impulse} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ───── Демо-перемикач погоди (патерн StageSwitch) ───── */
+function WeatherDemoSwitch({ preview, isAverage, onPreview }) {
+  return (
+    <div className="ks-in" style={{ marginTop: 20, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, borderRadius: 16, background: '#fff', padding: '12px 16px', border: '1px dashed #c9d6e4', animationDelay: '80ms' }}>
+      <span style={{ marginRight: 4, display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, letterSpacing: '.04em', textTransform: 'uppercase', color: T.muted }}><Sparkles size={14} /> Демо погоди</span>
+      {SCENES.map((scene, i) => (
+        <Chip key={scene.sky} active={preview === i + 1} onClick={() => onPreview(i + 1)}>
+          <span aria-hidden>{i + 1}</span><span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clipPath: 'inset(50%)' }}> — {scene.label}</span>
+        </Chip>
+      ))}
+      <Chip active={isAverage} onClick={() => onPreview(null)}>За середнім</Chip>
+      <span style={{ margin: '0 4px', height: 20, width: 1, background: '#d5dfea' }} aria-hidden />
+      <span style={{ fontSize: 11.5, color: T.muted }}>Не змінює оцінку й показники</span>
+      <span style={{ marginLeft: 'auto' }}><Pill tone="yellow" bold>Демо · дані умовні</Pill></span>
+    </div>
+  );
+}
+
+/* ───── Швидка оцінка ───── */
+function QuickRating({ onRate }) {
   const [draft, setDraft] = useState(0);
   const [comment, setComment] = useState('');
-  const [topics, setTopics] = useState<string[]>([]);
-  const [saved, setSaved] = useState<{ score: number; comment: string; topics: string[] } | null>(null);
-  const activeFace = useRef<HTMLDivElement>(null);
+  const [topics, setTopics] = useState([]);
+  const [saved, setSaved] = useState(null);
+  const facesRef = useRef(null);
   const low = draft > 0 && draft <= 3;
-  function focusChoice(score: number) {
-    requestAnimationFrame(() => activeFace.current?.querySelectorAll<HTMLButtonElement>('button')[score - 1]?.focus());
-  }
-  function save(event: FormEvent) {
-    event.preventDefault();
+  const focusChoice = score => requestAnimationFrame(() => facesRef.current?.querySelectorAll('button')[score - 1]?.focus());
+  const save = () => {
     setSaved({ score: draft, comment: comment.trim(), topics });
-    setDraft(0);
     onRate(draft);
     focusChoice(draft);
-  }
-  return <section className="it-card it-quick" aria-labelledby="it-quick-heading">
-    <div className="it-card-kicker"><span className="it-mini-mark"><ChartNoAxesCombined size={17}/></span> ШВИДКА ОЦІНКА</div>
-    <h2 id="it-quick-heading">Як вам ІТ-сервіси сьогодні?</h2>
-    <p className="it-subtle">Оберіть оцінку — одного натискання достатньо. Коментар — за бажанням.</p>
-    <div className="it-faces" ref={activeFace} role="group" aria-label="Оцінка ІТ-сервісів від 1 до 5">{moods.map((mood, i) => <button type="button" key={mood} aria-label={`${i+1} — ${mood}`} aria-pressed={(draft || saved?.score) === i+1} aria-expanded={draft === i+1} onClick={() => { if (!draft) { setComment(saved?.comment ?? ''); setTopics(saved?.topics ?? []); } setDraft(i+1); }}><Face value={i+1}/><span>{i+1}</span></button>)}</div>
-    <div className="it-face-labels" aria-hidden="true"><span>Дуже складно</span><span>Чудово</span></div>
-    <div aria-live="polite" className={saved && !draft ? 'it-quick-response' : 'it-sr'}>{saved && !draft && <div className="it-response-line"><Check size={16}/><span>{confirmations[saved.score-1]} {saved.score !== 3 && 'Оцінку збережено в демо.'}{saved.comment && ' Коментар збережено.'}{!!saved.topics.length && <> Теми: {saved.topics.join(', ')}.</>}</span></div>}</div>
-    {!!draft && <form className="it-quick-comment it-quick-draft" onSubmit={save} noValidate>
-      <Field label="Коментар (необов’язково)" hint={low ? 'Два-три слова про те, що саме пішло не так, дуже допоможуть команді розібратись.' : undefined}>
-        <Textarea value={comment} maxLength={300} onChange={(_, data) => setComment(data.value)} placeholder="Що вплинуло на вашу оцінку?" />
-      </Field>
-      <TopicPicker selected={topics} onChange={setTopics} />
-      <div className="it-quick-actions"><Button type="submit" size="small" appearance="primary">Зберегти оцінку</Button><Button type="button" size="small" appearance="subtle" onClick={() => { setDraft(0); focusChoice(draft); }}>Скасувати</Button></div>
-    </form>}
-  </section>;
-}
-
-function HeroMood() {
-  return <section className="it-hero-mood" aria-labelledby="it-mood-heading">
-    <h2 id="it-mood-heading">Настрій колег <span>· 30 днів</span></h2>
-    <div className="it-mood-value"><strong>{fmt(average)}</strong><span>із 5</span></div>
-    <p>Публічна дошка — у планах <ArrowUpRight size={13} aria-hidden="true"/></p>
-  </section>;
-}
-
-export function ItFeedback() {
-  const [{ round, score }, setRating] = useState({ round: 0, score: 0 });
-  const [weatherPreview, setWeatherPreview] = useState<{ score: number; replay: number } | null>(null);
-  const [weatherReaction, setWeatherReaction] = useState(false);
-  useEffect(() => {
-    if (!weatherReaction) return;
-    const timer = window.setTimeout(() => setWeatherReaction(false), weatherReactionMs);
-    return () => window.clearTimeout(timer);
-  }, [weatherReaction, round]);
-  function rate(next: number) {
-    setWeatherPreview(null);
-    setWeatherReaction(true);
-    setRating(value => ({ round: value.round + 1, score: next }));
-  }
-  function previewWeather(next: number | null) {
-    setWeatherReaction(false);
-    setWeatherPreview(value => next === null ? null : { score: next, replay: (value?.replay ?? 0) + 1 });
-  }
-  const [mode, setMode] = useState<Mode | null>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-  function open(mode: Mode, event: MouseEvent<HTMLButtonElement>) {
-    trigger.current = event.currentTarget;
-    setMode(mode);
-  }
-  function close() {
-    setMode(null);
-    requestAnimationFrame(() => trigger.current?.focus());
-  }
-  const [filter, setFilter] = useState<number | null>(null);
-  const visible = filter === null ? themes.slice(0, 3) : themes.filter(t => t.status === filter);
-  return <div style={{ height: '100vh', overflowY: 'auto', background: '#f4f8fd' }}>
-    <TopBar />
-    <FluentProvider theme={theme} className="it-ui it-page" style={{ background: 'transparent', minHeight: 0 }}>
-    <div className="it-shell">
-      <main className="it-main">
-        <div className="it-cabinet-banner-tools">
-          <BannerPreviewControls title="Демо погоди" labels={weatherSceneLabels} previewScore={weatherPreview?.score ?? null} isAverage={!weatherPreview && !weatherReaction} onPreview={previewWeather} />
-          <span className="it-demo"><span/> ДЕМО · ДАНІ УМОВНІ</span>
-        </div>
-        <section className="it-hero it-cabinet-hero" data-banner="weather" aria-labelledby="it-title">
-          <div className="it-hero-copy"><div className="it-hero-kicker"><span className="it-mark" aria-hidden="true"><CloudSun size={16}/></span> ЗВОРОТНИЙ ЗВ’ЯЗОК ПРО ІТ</div><h1 id="it-title">Погода в ІТ</h1><p>Оцініть, як працюють ІТ-сервіси, і подивіться, що змінюється завдяки відгукам колег.</p></div>
-          <CabinetWeather
-            score={weatherPreview?.score ?? (weatherReaction ? score : averageLevel)}
-            source={weatherPreview ? 'demo' : weatherReaction ? 'vote' : 'average'}
-            impulse={weatherPreview ? `demo-${weatherPreview.replay}` : weatherReaction ? `vote-${round}` : null}
-          />
-          <HeroMood />
-        </section>
-        <div className="it-workspace">
-          <section className="it-desk it-desk-rail" aria-labelledby="it-desk-title">
-            <span className="it-desk-icon"><Headset size={20}/></span>
-            <div><span className="it-eyebrow">ШВИДКА ДІЯ</span><strong id="it-desk-title">Щось не працює?</strong><p>Для термінових проблем і заявок — Service Desk.</p></div>
-            <button type="button" onClick={event => open('desk', event)}>До Service Desk <ArrowUpRight size={16}/></button>
-          </section>
-          <div className="it-workspace-core">
-            <QuickRating onRate={rate} />
-            <section className="it-card it-system-entry" aria-labelledby="it-system-entry-title">
-              <span className="it-system-entry-icon"><LayoutGrid size={21} aria-hidden="true"/></span>
-              <div><h2 id="it-system-entry-title">Оцінити конкретну систему</h2><p>Оберіть систему й оцініть її за чотирма критеріями.</p></div>
-              <button className="it-system-entry-button" type="button" onClick={event => open('system', event)}>Обрати систему <ArrowRight size={16} aria-hidden="true"/></button>
-            </section>
+    setDraft(0);
+  };
+  return (
+    <Card>
+      <CardTitle title="Як вам ІТ-сервіси сьогодні?" caption="Один клік — без форм. Коментар — за бажанням, оцінюйте хоч щодня." />
+      <div ref={facesRef} role="group" aria-label="Оцінка ІТ-сервісів від 1 до 5" style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 16 }}>
+        {[1, 2, 3, 4, 5].map(value => (
+          <FaceButton key={value} value={value} size={58} active={(draft || saved?.score) === value}
+            onClick={() => { if (!draft) { setComment(saved?.comment ?? ''); setTopics(saved?.topics ?? []); } setDraft(value); }} />
+        ))}
+      </div>
+      <div aria-hidden style={{ display: 'flex', justifyContent: 'space-between', maxWidth: 330, marginTop: 6, fontSize: 11.5, color: T.muted }}><span>Дуже складно</span><span>Чудово</span></div>
+      <div aria-live="polite">
+        {saved && !draft && (
+          <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', borderRadius: 10, background: T.blue050, padding: '9px 12px', marginTop: 12, fontSize: 13, lineHeight: 1.45 }}>
+            <Check size={16} style={{ flexShrink: 0, color: T.blueText, marginTop: 1 }} />
+            <span>{CONFIRMATIONS[saved.score - 1]} Оцінку збережено в демо.{saved.comment && ' Коментар збережено.'}{!!saved.topics.length && <> Теми: {saved.topics.join(', ')}.</>}</span>
           </div>
-          <section className="it-card it-feedback-entry" aria-labelledby="it-feedback-entry-title">
-            <span className="it-mini-mark"><MessageSquarePlus size={17} aria-hidden="true"/></span>
-            <div><h2 id="it-feedback-entry-title"><button className="it-inline" type="button" onClick={event => open('feedback', event)}>Залишити відгук <ArrowRight size={14} aria-hidden="true"/></button></h2><p>Пропозиція, зауваження або подяка — без оцінки.</p></div>
-          </section>
-          <section className="it-themes" aria-labelledby="it-themes-heading">
-            <div className="it-themes-head"><div><span className="it-eyebrow">ВІД ВІДГУКІВ ДО ЗМІН</span><h2 id="it-themes-heading">Ви сказали — ми робимо</h2><p>Теми, які порушують колеги, і що команда ІТ робить із ними.</p></div><a className="it-privacy-note" href="#it-privacy"><ArrowDown size={14}/> Як працює приватність</a></div>
-            <div className="it-chips it-filters" role="group" aria-label="Фільтр тем за статусом"><button type="button" aria-pressed={filter === null} onClick={() => setFilter(null)}>Огляд</button>{statuses.map((status, i) => <button type="button" key={status} aria-pressed={filter === i} onClick={() => setFilter(i)}>{status}</button>)}</div>
-            <p className="it-sr" role="status">Показано тем: {visible.length}</p>
-            <div className="it-theme-grid">{visible.length ? visible.map(t => <article className="it-card it-theme" key={t.title}><div className="it-theme-meta"><Status status={t.status}/><time>{t.date}</time></div><h3>{t.title}</h3><p>{t.note}</p><span className="it-theme-area">{t.area}</span></article>) : <p>Поки немає тем із цим статусом.</p>}</div>
-          </section>
-          <aside className="it-workspace-side" aria-label="Порадник і мінігра">
-            <div className="it-adviser-row"><BookOpen size={16} aria-hidden="true"/><span>Порадник з ІТ</span><span className="it-period">У планах</span></div>
-            <WifiBreak />
-          </aside>
+        )}
+      </div>
+      {!!draft && (
+        <div style={{ marginTop: 14, display: 'grid', gap: 12 }}>
+          <div>
+            <p style={{ margin: '0 0 6px', fontSize: 13.5, fontWeight: 700, color: T.ink }}>Коментар (необовʼязково)</p>
+            {low && <p style={{ margin: '0 0 6px', fontSize: 12, color: T.muted }}>Два-три слова про те, що саме пішло не так, дуже допоможуть команді розібратись.</p>}
+            <textarea value={comment} maxLength={300} rows={3} onChange={e => setComment(e.target.value)} placeholder="Що вплинуло на вашу оцінку?"
+              style={{ width: '100%', boxSizing: 'border-box', resize: 'vertical', borderRadius: 10, border: `1px solid ${T.cardLine}`, padding: '10px 13px', fontSize: 14, fontFamily: 'inherit', color: T.ink, outlineColor: T.blue }} />
+          </div>
+          <div>
+            <p style={{ margin: '0 0 6px', fontSize: 13.5, fontWeight: 700, color: T.ink }}>Влучити в тему <span style={{ fontWeight: 500, color: T.muted }}>· за бажанням, можна кілька</span></p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }} role="group" aria-label="Теми оцінки">
+              {axes.map(label => {
+                const active = topics.includes(label);
+                return <Chip key={label} active={active} onClick={() => setTopics(active ? topics.filter(t => t !== label) : [...topics, label])}>{active && <Check size={13} style={{ marginRight: 4 }} />}{label}</Chip>;
+              })}
+            </div>
+          </div>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <PrimaryButton onClick={save}>Зберегти оцінку</PrimaryButton>
+            <GhostButton onClick={() => { const current = draft; setDraft(0); focusChoice(current); }}>Скасувати</GhostButton>
+          </div>
         </div>
-        <SystemRankings />
-        <footer className="it-footer" id="it-privacy"><span>Публічно — лише загальні показники й теми, без імен і текстів відгуків.</span><span>У прототипі нічого не надсилається.</span></footer>
-      </main>
-    </div>
-    <FeedbackDialog mode={mode} close={close} />
-    </FluentProvider>
-  </div>;
+      )}
+    </Card>
+  );
 }
+
+/* ───── Пауза на хвилину: маскот відновлює Wi-Fi ───── */
+const WIFI_STEPS = ['Перевірити роутер', 'Перезапустити мережу', 'Підключити Wi-Fi'];
+const WIFI_PROGRESS = ['Маскот шукає сигнал.', 'Роутер знайдено.', 'Мережа знову доступна.', 'Готово! Wi-Fi відновлено.'];
+function WifiBreak() {
+  const [step, setStep] = useState(0);
+  return (
+    <Card delay={120}>
+      <CardTitle title="Пауза на хвилину" caption="Допоможіть ІТ-маскоту повернути Wi-Fi за три кроки. Просто для настрою." aside={<IconBubble Icon={Wifi} tone="mint" size={36} />} />
+      <div style={{ marginTop: 14, display: 'grid', justifyItems: 'center', gap: 10, borderRadius: 12, border: `1px solid ${TONE.mint.bg}`, background: TONE.mint.soft, padding: '14px 16px' }}>
+        <WifiMascot step={step} />
+        <p role="status" style={{ margin: 0, fontSize: 12.5, fontWeight: 600, color: T.mintText }}>{WIFI_PROGRESS[step]} {step} із {WIFI_STEPS.length}.</p>
+        {step < WIFI_STEPS.length
+          ? <PrimaryButton onClick={() => setStep(step + 1)}>{WIFI_STEPS[step]}</PrimaryButton>
+          : <GhostButton onClick={() => setStep(0)}><RotateCcw size={14} /> Зіграти ще раз</GhostButton>}
+      </div>
+    </Card>
+  );
+}
+
+function SectionHead({ title, caption }) {
+  return (
+    <div className="ks-in" style={{ margin: '32px 0 16px' }}>
+      <h2 style={{ margin: 0, fontSize: 22, fontWeight: 800, letterSpacing: '-.01em', color: T.navy }}>{title}</h2>
+      <p style={{ margin: '4px 0 0', fontSize: 14, color: T.muted }}>{caption}</p>
+    </div>
+  );
+}
+
+/* ───── Сторінка ───── */
+export const ItFeedback = () => {
+  const [{ round, score }, setRating] = useState({ round: 0, score: 0 });
+  const [preview, setPreview] = useState(null); // { score, replay }
+  const [reaction, setReaction] = useState(false);
+  const [dialog, setDialog] = useState(null); // 'system' | 'feedback' | 'desk'
+  const trigger = useRef(null);
+  const [filter, setFilter] = useState(null);
+
+  useEffect(() => {
+    if (!reaction) return;
+    const timer = window.setTimeout(() => setReaction(false), REACTION_MS);
+    return () => window.clearTimeout(timer);
+  }, [reaction, round]);
+
+  const rate = next => { setPreview(null); setReaction(true); setRating(v => ({ round: v.round + 1, score: next })); };
+  const previewWeather = next => { setReaction(false); setPreview(v => next === null ? null : { score: next, replay: (v?.replay ?? 0) + 1 }); };
+  const open = (name, e) => { trigger.current = e.currentTarget; setDialog(name); };
+  const close = () => { setDialog(null); requestAnimationFrame(() => trigger.current?.focus()); };
+
+  const visible = filter === null ? themes.slice(0, 3) : themes.filter(t => t.status === filter);
+  const heroScore = preview?.score ?? (reaction ? score : AVERAGE_LEVEL);
+  const heroSource = preview ? 'demo' : reaction ? 'vote' : 'average';
+  const heroImpulse = preview ? `demo-${preview.replay}` : reaction ? `vote-${round}` : null;
+
+  return (
+    <div style={{ height: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <TopBar />
+      <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', background: T.canvas }}>
+        <div className="ks-credit" style={{ fontSize: 13.5, color: '#374151', padding: '12px 20px', borderBottom: '1px solid #f0f0f0' }}><span style={{ fontWeight: 600 }}>Головна</span><span style={{ color: '#9ca3af', margin: '0 7px' }}>›</span>Погода в ІТ</div>
+        <div className="ks-credit" style={{ margin: '0 auto', width: '100%', maxWidth: 1180, padding: '20px 32px 64px' }}>
+
+          <div key={`hero-${heroImpulse ?? 'avg'}`}><Hero score={heroScore} source={heroSource} impulse={heroImpulse} /></div>
+          <WeatherDemoSwitch preview={preview?.score ?? null} isAverage={!preview && !reaction} onPreview={previewWeather} />
+
+          <SectionHead title="Ваш голос" caption="Оцінка за хвилину — або детальніше про конкретну систему" />
+          <div className="ks-grid-2">
+            <QuickRating onRate={rate} />
+            <div style={{ display: 'grid', gap: 14, alignContent: 'start' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, borderRadius: 12, padding: '14px 16px', background: TONE.yellow.soft, border: `1px solid ${TONE.yellow.bg}` }}>
+                <IconBubble Icon={Headset} tone="yellow" size={38} />
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <p style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: T.ink }}>Щось не працює?</p>
+                  <p style={{ margin: '2px 0 0', fontSize: 12.5, color: T.muted }}>Термінові проблеми й заявки — у Service Desk.</p>
+                </div>
+                <GhostButton onClick={e => open('desk', e)}>Перейти</GhostButton>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, borderRadius: 12, padding: '14px 16px', background: '#fff', border: `1px solid ${T.cardLine}`, boxShadow: T.shadow }}>
+                <IconBubble Icon={LayoutGrid} tone="blue" size={38} />
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <p style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: T.ink }}>Оцінити конкретну систему</p>
+                  <p style={{ margin: '2px 0 0', fontSize: 12.5, color: T.muted }}>4 критерії: {axes.join(' · ').toLowerCase()}</p>
+                </div>
+                <GhostButton onClick={e => open('system', e)}>Обрати</GhostButton>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, borderRadius: 12, padding: '14px 16px', background: '#fff', border: `1px solid ${T.cardLine}`, boxShadow: T.shadow }}>
+                <IconBubble Icon={MessageSquarePlus} tone="mint" size={38} />
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <p style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: T.ink }}>Залишити відгук</p>
+                  <p style={{ margin: '2px 0 0', fontSize: 12.5, color: T.muted }}>Пропозиція, зауваження або подяка — без оцінки.</p>
+                </div>
+                <GhostButton onClick={e => open('feedback', e)}>Написати <ArrowRight size={14} /></GhostButton>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '4px 4px 0', fontSize: 13, color: T.muted }}>
+                <BookOpen size={15} /> Порадник з ІТ <Pill tone="grey">У планах</Pill>
+              </div>
+            </div>
+          </div>
+
+          <SectionHead title="Ви сказали — ми робимо" caption="Теми, які порушують колеги, і що команда ІТ робить із ними" />
+          <div className="ks-in" style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 14 }} role="group" aria-label="Фільтр тем за статусом">
+            <Chip active={filter === null} onClick={() => setFilter(null)}>Огляд</Chip>
+            {statuses.map((status, i) => <Chip key={status} active={filter === i} onClick={() => setFilter(i)}>{status}</Chip>)}
+          </div>
+          <div className="ks-grid-3">
+            {visible.length ? visible.map((t, i) => (
+              <Card key={t.title} delay={i * 70} style={{ padding: 18, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 8 }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, width: '100%' }}>
+                  <Pill tone={STATUS_TONE[t.status]} bold>{statuses[t.status]}</Pill>
+                  <time style={{ fontSize: 11.5, color: T.muted, whiteSpace: 'nowrap' }}>{t.date}</time>
+                </div>
+                <p style={{ margin: 0, fontSize: 15, fontWeight: 700, lineHeight: 1.3, color: T.ink }}>{t.title}</p>
+                <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.45, color: T.muted }}>{t.note}</p>
+                <span style={{ marginTop: 'auto', fontSize: 11, fontWeight: 700, color: T.blueText }}>{t.area}</span>
+              </Card>
+            )) : <Card><p style={{ margin: 0, fontSize: 13.5, color: T.muted }}>Поки немає тем із цим статусом.</p></Card>}
+          </div>
+
+          <SectionHead title="У фокусі ІТ" caption="Системи, яким зараз потрібна найбільша увага" />
+          <Rankings />
+
+          <SectionHead title="Приватність і правила" caption="Коротко про те, як це працює" />
+          <div className="ks-grid-2c">
+            <Card style={{ display: 'grid', gap: 10, alignContent: 'start' }}>
+              <CardTitle title="Як працює приватність" aside={<IconBubble Icon={ShieldCheck} tone="blue" size={36} />} />
+              <p style={{ margin: '6px 0 0', fontSize: 13.5, lineHeight: 1.55, color: '#4a5b71' }}>
+                Відгуки та оцінки <strong>не анонімні</strong> — так команда ІТ може повернутись до вас за деталями.
+                Публічно показуються лише зведені показники й теми, без імен і текстів.
+                Оцінка системи зʼявляється в рейтингу від 5 відповідей за період.
+              </p>
+              <p style={{ margin: 0, fontSize: 12, color: T.muted }}>У цьому прототипі нічого нікуди не надсилається, всі цифри умовні.</p>
+            </Card>
+            <WifiBreak />
+          </div>
+
+        </div>
+      </div>
+
+      <SystemDialog open={dialog === 'system'} onClose={close} />
+      <FeedbackDialog open={dialog === 'feedback'} onClose={close} />
+      <DeskDialog open={dialog === 'desk'} onClose={close} />
+    </div>
+  );
+};
+
+export default ItFeedback;
