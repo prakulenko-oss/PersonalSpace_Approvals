@@ -4,7 +4,7 @@ import { CounterBadge } from '@fluentui/react-components';
 import {
   ListChecks, Video, ClipboardList, Newspaper,
   Bell, ChevronDown, ChevronUp, Heart, Users, RefreshCw,
-  Briefcase, Instagram, Facebook, Twitter, Search, Landmark, LayoutGrid, FileText, Star, HardHat, HandCoins, MessageSquareHeart, CheckCircle2
+  Briefcase, Instagram, Facebook, Twitter, Search, Landmark, LayoutGrid, FileText, HardHat, HandCoins, MessageSquareHeart, CheckCircle2, CloudSun
 } from 'lucide-react';
 import { TopBar } from '../components/TopBar';
 import { navTiles, calDays, companyEvents, vacancies, footerColumns, currentUser } from '../data/dashboard';
@@ -454,9 +454,9 @@ export const Dashboard = () => {
                   icon: <HardHat size={26} color="#fff" />,
                 },
                 {
-                  label: 'Оцінка', route: '',
-                  gradient: 'linear-gradient(135deg, #f59e0b, #ea580c)',
-                  icon: <Star size={26} color="#fff" />,
+                  label: 'Погода\nв ІТ', route: '/it-feedback',
+                  gradient: 'linear-gradient(135deg, #38bdf8, #0b63c4)',
+                  icon: <CloudSun size={26} color="#fff" />,
                 },
               ].map(app => (
                 <div

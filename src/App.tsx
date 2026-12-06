@@ -8,6 +8,7 @@ import { EmployeePoa } from './pages/EmployeePoa';
 import { EmployeeSafety } from './pages/EmployeeSafety';
 import { Credit } from './pages/Credit';
 import { ExitInterview } from './pages/ExitInterview';
+import { ItFeedback } from './pages/ItFeedback';
 
 // ── Щоб додати нову сторінку:
 // 1. Створіть файл src/pages/MyNewPage.tsx
@@ -28,6 +29,7 @@ function App() {
           <Route path="/safety"        element={<EmployeeSafety />} />
           <Route path="/credit"        element={<Credit />} />
           <Route path="/exit-interview" element={<ExitInterview />} />
+          <Route path="/it-feedback"    element={<ItFeedback />} />
 
           {/* Заглушки — замініть на реальні сторінки згодом */}
           <Route path="/vacations"  element={<Navigate to="/" replace />} />
