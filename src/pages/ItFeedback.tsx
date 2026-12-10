@@ -4,10 +4,11 @@
    оцінка системи за 4 критеріями, відгуки з підписом, «Ви сказали — ми робимо»,
    топ-10 систем і демо фактичної доступності. Усі дані умовні, нічого не надсилається. */
 import { useEffect, useRef, useState } from 'react';
-import { BadgeCheck, BookOpen, Check, ChevronDown, CloudSun, Crosshair, Ear, Headset, LayoutGrid, MessageSquarePlus, RotateCcw, Settings, ShieldCheck, Sparkles, Wifi } from 'lucide-react';
+import { BadgeCheck, BookOpen, Check, CloudSun, Crosshair, Ear, Headset, LayoutGrid, MessageSquarePlus, Settings, Sparkles } from 'lucide-react';
 import { TopBar } from '../components/TopBar';
 import { Card, CardTitle, Chip, Pill, T, TONE } from './credit/ui';
-import { ActionButton, FaceButton, IconTile, SCENES, TopicChip, WeatherArt, WifiMascot } from './it-feedback/art';
+import { ActionButton, FaceButton, IconTile, SCENES, TopicChip, WeatherArt } from './it-feedback/art';
+import { BugHunt } from './it-feedback/bughunt';
 import { DeskDialog, FeedbackPanel, SystemPanel } from './it-feedback/dialogs';
 import { Rankings } from './it-feedback/rankings';
 import { average, axes, fmt, statuses, themes } from './it-feedback/data';
@@ -127,36 +128,6 @@ function QuickRating({ onRate }) {
   );
 }
 
-/* ───── Пауза на хвилину: маскот відновлює Wi-Fi ───── */
-const WIFI_STEPS = ['Перевірити роутер', 'Перезапустити мережу', 'Підключити Wi-Fi'];
-const WIFI_PROGRESS = ['Маскот шукає сигнал.', 'Роутер знайдено.', 'Мережа знову доступна.', 'Готово! Wi-Fi відновлено.'];
-function WifiBreak() {
-  const [open, setOpen] = useState(false);
-  const [step, setStep] = useState(0);
-  return (
-    <Card delay={160} style={{ padding: 0, overflow: 'hidden' }}>
-      <button type="button" onClick={() => setOpen(v => !v)} aria-expanded={open}
-        style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '14px 16px', border: 'none', background: 'transparent', cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left' }}>
-        <IconTile Icon={Wifi} tone="mint" size={34} />
-        <span style={{ minWidth: 0, flex: 1 }}>
-          <span style={{ display: 'block', fontSize: 14.5, fontWeight: 700, color: T.ink }}>Пауза на хвилину</span>
-          <span style={{ display: 'block', fontSize: 12.5, color: T.muted }}>Міні-гра: поверніть маскоту Wi-Fi</span>
-        </span>
-        <ChevronDown size={17} style={{ flexShrink: 0, color: T.muted, transition: 'transform .3s', transform: open ? 'rotate(180deg)' : undefined }} />
-      </button>
-      {open && (
-        <div style={{ margin: '0 16px 16px', display: 'grid', justifyItems: 'center', gap: 10, borderRadius: 12, border: `1px solid ${TONE.mint.bg}`, background: TONE.mint.soft, padding: '12px 14px' }}>
-          <WifiMascot step={step} />
-          <p role="status" style={{ margin: 0, fontSize: 12.5, fontWeight: 600, color: T.mintText, textAlign: 'center' }}>{WIFI_PROGRESS[step]} {step} із {WIFI_STEPS.length}.</p>
-          {step < WIFI_STEPS.length
-            ? <ActionButton primary onClick={() => setStep(step + 1)}>{WIFI_STEPS[step]}</ActionButton>
-            : <ActionButton onClick={() => setStep(0)}><RotateCcw size={14} /> Зіграти ще раз</ActionButton>}
-        </div>
-      )}
-    </Card>
-  );
-}
-
 function SectionHead({ title, caption }) {
   return (
     <div className="ks-in" style={{ margin: '32px 0 16px' }}>
@@ -248,16 +219,7 @@ export const ItFeedback = () => {
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '0 4px', fontSize: 13, color: T.muted }}>
                 <BookOpen size={15} /> Порадник з ІТ <Pill tone="grey">У планах</Pill>
               </div>
-              <RailCard style={{ alignItems: 'flex-start', background: '#f8fbff' }}>
-                <IconTile Icon={ShieldCheck} tone="blue" size={34} />
-                <div style={{ minWidth: 0 }}>
-                  <p style={{ margin: 0, fontSize: 13.5, fontWeight: 700, color: T.ink }}>Як працює приватність</p>
-                  <p style={{ margin: '4px 0 0', fontSize: 12.5, lineHeight: 1.5, color: '#4a5b71' }}>
-                    Відгуки та оцінки <strong>не анонімні</strong> — ІТ може повернутись за деталями. Публічно — лише зведені показники, без імен і текстів. У рейтингу система зʼявляється від 5 відповідей. У прототипі нічого не надсилається.
-                  </p>
-                </div>
-              </RailCard>
-              <WifiBreak />
+              <BugHunt />
             </div>
           </div>
 

@@ -19,8 +19,6 @@ const CSS = `
   .ksw-action .ksw-halo{transform-box:fill-box;transform-origin:center;animation:ksw-glow 1.55s ease-out both}
   .ksw-action .ksw-rays{transform-box:fill-box;transform-origin:center;animation:ksw-rays 1.42s ease-out both}
   .ksw-action .ksw-drift{transform-box:fill-box;transform-origin:center;animation:ksw-drift 1.45s cubic-bezier(.21,.72,.26,1) 1 both}
-  @keyframes ksw-hop{0%{transform:translateY(0)}35%{transform:translateY(-9px)}70%{transform:translateY(2px)}100%{transform:translateY(0)}}
-  .ksw-hop{animation:ksw-hop .5s ease-out}
   .ksw-face{transition:all .15s;background:#fff;border:1px solid #d7e5f2;color:#0072a8;cursor:pointer}
   .ksw-face:hover{border-color:#00A0E3;background:#e6f6fd;transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,160,227,.25)}
   .ksw-face[aria-pressed=true]{background:#e6f6fd;border-color:#b6e4f8;color:#0072a8}
@@ -58,7 +56,7 @@ const CSS = `
     .ksw-mood{border-left:0;border-top:1px solid #abcbe2;padding:12px 0 0}
   }
   @media(prefers-reduced-motion:reduce){
-    .ksw-action .ksw-bolt,.ksw-action .ksw-drops path,.ksw-action .ksw-cloud,.ksw-action .ksw-halo,.ksw-action .ksw-rays,.ksw-action .ksw-drift,.ksw-hop,.ksw-target i,.ksw-target b,.ksw-ping::after,.ksw-spin,.ksw-breathe{animation:none!important}
+    .ksw-action .ksw-bolt,.ksw-action .ksw-drops path,.ksw-action .ksw-cloud,.ksw-action .ksw-halo,.ksw-action .ksw-rays,.ksw-action .ksw-drift,.ksw-target i,.ksw-target b,.ksw-ping::after,.ksw-spin,.ksw-breathe{animation:none!important}
     .ksw-target i{opacity:1}
     .ksw-face:hover{transform:none}
   }
@@ -202,29 +200,4 @@ export const TopicChip = ({ label, active, onClick, Icon }) => (
     </span>
     {label}
   </button>
-);
-
-/* ───────── Маскот Wi-Fi (пауза на хвилину) ───────── */
-const SIGNAL = ['M166 37q23-20 46 0', 'M173 46q16-14 32 0', 'M181 55q8-7 16 0'];
-export const WifiMascot = ({ step }) => (
-  <svg viewBox="0 0 240 150" aria-hidden="true" focusable="false" style={{ display: 'block', width: '100%', maxWidth: 240, height: 'auto' }}>
-    <circle cx="111" cy="76" r="53" fill="#e1f0ff" />
-    <ellipse cx="117" cy="132" rx="69" ry="8" fill="#d2e8f9" />
-    <g key={step} className={step ? 'ksw-hop' : undefined}>
-      <path d="M91 118v11H78v-6l6-5m41 0v11h14v-6l-6-5" fill="#12466e" />
-      <path d="M80 82q-17 3-21 20m68-21q15 5 25 15" fill="none" stroke="#df9d22" strokeWidth="8" strokeLinecap="round" />
-      <rect x="77" y="37" width="59" height="87" rx="29" fill="#ffda58" stroke="#9d6919" strokeWidth="1.5" />
-      <path d="M80 94h53v8a27 27 0 0 1-53 0z" fill="#2875ad" /><path d="M83 89l12 12m35-12-12 12" fill="none" stroke="#2875ad" strokeWidth="7" strokeLinecap="round" />
-      <path d="M79 64h55" stroke="#184966" strokeWidth="8" />
-      <rect x="86" y="50" width="42" height="29" rx="13" fill="#fbfeff" stroke="#426078" strokeWidth="4" />
-      <circle cx="99" cy="64" r="3" fill="#163c63" /><circle cx="115" cy="64" r="3" fill="#163c63" />
-      <path d={step === 3 ? 'M100 84q7 9 14 0z' : 'M103 84q4 2 8 0'} fill={step === 3 ? '#59361c' : 'none'} stroke="#59361c" strokeWidth="2" strokeLinecap="round" />
-      <path d="M103 34q-4-8 0-13m3 13q1-8 7-11" fill="none" stroke="#785738" strokeWidth="2" strokeLinecap="round" />
-    </g>
-    <path d="M163 114v-22m42 22V92" fill="none" stroke="#547792" strokeWidth="2" strokeLinecap="round" />
-    <rect x="151" y="111" width="65" height="16" rx="5" fill="#163e65" />
-    {[0, 1, 2].map(index => <circle key={index} cx={161 + 8 * index} cy="119" r="2" fill={step > index ? '#8ce9b6' : '#7694ab'} />)}
-    <g fill="none" strokeWidth="3.5" strokeLinecap="round">{SIGNAL.map((path, i) => <path key={path} d={path} stroke={step >= 3 - i ? '#107346' : '#9cb9d1'} />)}</g>
-    <circle cx="189" cy="63" r="2.8" fill={step ? '#107346' : '#9cb9d1'} />
-  </svg>
 );
