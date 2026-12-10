@@ -3,7 +3,7 @@
    + колонка фактичної доступності з демо-моніторингу. Стиль таблиці — токени Кабінету. */
 import { useState } from 'react';
 import { ListOrdered } from 'lucide-react';
-import { Card, CardTitle, Chip, IconBubble, Segmented, T } from '../credit/ui';
+import { Card, CardTitle, Chip, IconBubble, T } from '../credit/ui';
 import { availabilityDates, availabilityPercent, demoAvailability } from './availability';
 import { fmt, getSystemRating, getSystemRatingChange, lowestRatedSystems, minimumSystemResponses, systemRatingPeriods } from './data';
 
@@ -29,8 +29,8 @@ export function Rankings() {
           <Chip active={scope === 'mine'} onClick={() => setScope('mine')}>Мої системи</Chip>
           <Chip active={scope === 'all'} onClick={() => setScope('all')}>Усі системи</Chip>
         </div>
-        <div style={{ minWidth: 220 }}>
-          <Segmented options={WINDOWS} value={window_} onChange={setWindow} render={key => systemRatingPeriods[key].label} />
+        <div style={{ display: 'flex', gap: 6 }} role="group" aria-label="Період">
+          {WINDOWS.map(key => <Chip key={key} active={window_ === key} onClick={() => setWindow(key)}>{systemRatingPeriods[key].label}</Chip>)}
         </div>
         <p role="status" style={{ margin: 0, fontSize: 12, color: T.muted, fontVariantNumeric: 'tabular-nums' }}><strong>Сортування:</strong> {systemRatingPeriods[window_].label} · {systemRatingPeriods[window_].dates}</p>
       </div>

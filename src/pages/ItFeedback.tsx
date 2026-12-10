@@ -4,16 +4,21 @@
    оцінка системи за 4 критеріями, відгуки з підписом, «Ви сказали — ми робимо»,
    топ-10 систем і демо фактичної доступності. Усі дані умовні, нічого не надсилається. */
 import { useEffect, useRef, useState } from 'react';
-import { BookOpen, Check, CloudSun, Crosshair, Headset, LayoutGrid, MessageSquarePlus, RotateCcw, ShieldCheck, Sparkles, Wifi } from 'lucide-react';
+import { BadgeCheck, BookOpen, Check, ChevronDown, CloudSun, Crosshair, Ear, Headset, LayoutGrid, MessageSquarePlus, RotateCcw, Settings, ShieldCheck, Sparkles, Wifi } from 'lucide-react';
 import { TopBar } from '../components/TopBar';
-import { Card, CardTitle, Chip, GhostButton, IconBubble, Pill, PrimaryButton, T, TONE } from './credit/ui';
-import { FaceButton, SCENES, TopicChip, WeatherArt, WifiMascot } from './it-feedback/art';
+import { Card, CardTitle, Chip, IconBubble, Pill, T, TONE } from './credit/ui';
+import { ActionButton, FaceButton, SCENES, TopicChip, WeatherArt, WifiMascot } from './it-feedback/art';
 import { DeskDialog, FeedbackPanel, SystemPanel } from './it-feedback/dialogs';
 import { Rankings } from './it-feedback/rankings';
 import { average, axes, fmt, statuses, themes } from './it-feedback/data';
 
 const CONFIRMATIONS = ['Схоже, сьогодні було непросто. Дякуємо, що сказали.', 'Дякуємо, що розповіли, що варто покращити.', 'Дякуємо! Оцінку враховано в демо.', 'Раді, що ІТ-сервіси допомогли. Дякуємо!', 'Чудово, що все спрацювало! Дякуємо за оцінку.'];
 const STATUS_TONE = ['blue', 'yellow', 'mint'];
+const STATUS_FX = [
+  { Icon: Ear, cls: 'ksw-ping', title: 'Слухаємо' },
+  { Icon: Settings, cls: '', iconCls: 'ksw-spin', title: 'Працюємо' },
+  { Icon: BadgeCheck, cls: '', iconCls: 'ksw-breathe', title: 'Зроблено' },
+];
 const AVERAGE_LEVEL = Math.round(average);
 const REACTION_MS = 2500;
 
@@ -113,8 +118,8 @@ function QuickRating({ onRate }) {
             </div>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
-            <PrimaryButton onClick={save}>Зберегти оцінку</PrimaryButton>
-            <GhostButton onClick={() => { const current = draft; setDraft(0); focusChoice(current); }}>Скасувати</GhostButton>
+            <ActionButton primary onClick={save}>Зберегти оцінку</ActionButton>
+            <ActionButton onClick={() => { const current = draft; setDraft(0); focusChoice(current); }}>Скасувати</ActionButton>
           </div>
         </div>
       )}
@@ -126,17 +131,28 @@ function QuickRating({ onRate }) {
 const WIFI_STEPS = ['Перевірити роутер', 'Перезапустити мережу', 'Підключити Wi-Fi'];
 const WIFI_PROGRESS = ['Маскот шукає сигнал.', 'Роутер знайдено.', 'Мережа знову доступна.', 'Готово! Wi-Fi відновлено.'];
 function WifiBreak() {
+  const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
   return (
-    <Card delay={160} style={{ padding: 18 }}>
-      <CardTitle title="Пауза на хвилину" caption="Допоможіть ІТ-маскоту повернути Wi-Fi. Просто для настрою." aside={<IconBubble Icon={Wifi} tone="mint" size={34} />} />
-      <div style={{ marginTop: 12, display: 'grid', justifyItems: 'center', gap: 10, borderRadius: 12, border: `1px solid ${TONE.mint.bg}`, background: TONE.mint.soft, padding: '12px 14px' }}>
-        <WifiMascot step={step} />
-        <p role="status" style={{ margin: 0, fontSize: 12.5, fontWeight: 600, color: T.mintText, textAlign: 'center' }}>{WIFI_PROGRESS[step]} {step} із {WIFI_STEPS.length}.</p>
-        {step < WIFI_STEPS.length
-          ? <PrimaryButton onClick={() => setStep(step + 1)}>{WIFI_STEPS[step]}</PrimaryButton>
-          : <GhostButton onClick={() => setStep(0)}><RotateCcw size={14} /> Зіграти ще раз</GhostButton>}
-      </div>
+    <Card delay={160} style={{ padding: 0, overflow: 'hidden' }}>
+      <button type="button" onClick={() => setOpen(v => !v)} aria-expanded={open}
+        style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '14px 16px', border: 'none', background: 'transparent', cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left' }}>
+        <IconBubble Icon={Wifi} tone="mint" size={34} />
+        <span style={{ minWidth: 0, flex: 1 }}>
+          <span style={{ display: 'block', fontSize: 14.5, fontWeight: 700, color: T.ink }}>Пауза на хвилину</span>
+          <span style={{ display: 'block', fontSize: 12.5, color: T.muted }}>Міні-гра: поверніть маскоту Wi-Fi</span>
+        </span>
+        <ChevronDown size={17} style={{ flexShrink: 0, color: T.muted, transition: 'transform .3s', transform: open ? 'rotate(180deg)' : undefined }} />
+      </button>
+      {open && (
+        <div style={{ margin: '0 16px 16px', display: 'grid', justifyItems: 'center', gap: 10, borderRadius: 12, border: `1px solid ${TONE.mint.bg}`, background: TONE.mint.soft, padding: '12px 14px' }}>
+          <WifiMascot step={step} />
+          <p role="status" style={{ margin: 0, fontSize: 12.5, fontWeight: 600, color: T.mintText, textAlign: 'center' }}>{WIFI_PROGRESS[step]} {step} із {WIFI_STEPS.length}.</p>
+          {step < WIFI_STEPS.length
+            ? <ActionButton primary onClick={() => setStep(step + 1)}>{WIFI_STEPS[step]}</ActionButton>
+            : <ActionButton onClick={() => setStep(0)}><RotateCcw size={14} /> Зіграти ще раз</ActionButton>}
+        </div>
+      )}
     </Card>
   );
 }
@@ -206,7 +222,7 @@ export const ItFeedback = () => {
                     <p style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: T.ink }}>Оцінити конкретну систему</p>
                     <p style={{ margin: '2px 0 0', fontSize: 12.5, color: T.muted }}>4 критерії: {axes.join(' · ').toLowerCase()}</p>
                   </div>
-                  <GhostButton onClick={() => togglePanel('system')} aria-expanded={panel === 'system'}>{panel === 'system' ? 'Згорнути' : 'Обрати'}</GhostButton>
+                  <ActionButton onClick={() => togglePanel('system')} aria-expanded={panel === 'system'}>{panel === 'system' ? 'Згорнути' : 'Обрати'}</ActionButton>
                 </RailCard>
                 <RailCard>
                   <IconBubble Icon={MessageSquarePlus} tone="mint" size={38} />
@@ -214,7 +230,7 @@ export const ItFeedback = () => {
                     <p style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: T.ink }}>Залишити відгук</p>
                     <p style={{ margin: '2px 0 0', fontSize: 12.5, color: T.muted }}>Пропозиція, зауваження або подяка.</p>
                   </div>
-                  <GhostButton onClick={() => togglePanel('feedback')} aria-expanded={panel === 'feedback'}>{panel === 'feedback' ? 'Згорнути' : 'Написати'}</GhostButton>
+                  <ActionButton onClick={() => togglePanel('feedback')} aria-expanded={panel === 'feedback'}>{panel === 'feedback' ? 'Згорнути' : 'Написати'}</ActionButton>
                 </RailCard>
               </div>
               {panel === 'system' && <SystemPanel onClose={() => setPanel(null)} />}
@@ -227,7 +243,7 @@ export const ItFeedback = () => {
                   <p style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: T.ink }}>Щось не працює?</p>
                   <p style={{ margin: '2px 0 0', fontSize: 12.5, color: T.muted }}>Термінові проблеми й заявки — у Service Desk.</p>
                 </div>
-                <GhostButton onClick={openDesk}>Перейти</GhostButton>
+                <ActionButton onClick={openDesk}>Перейти</ActionButton>
               </RailCard>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '0 4px', fontSize: 13, color: T.muted }}>
                 <BookOpen size={15} /> Порадник з ІТ <Pill tone="grey">У планах</Pill>
@@ -255,11 +271,15 @@ export const ItFeedback = () => {
               <Card key={t.title} delay={i * 70} style={{ padding: 18, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 8 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, width: '100%' }}>
                   <Pill tone={STATUS_TONE[t.status]} bold>{statuses[t.status]}</Pill>
-                  <time style={{ fontSize: 11.5, color: T.muted, whiteSpace: 'nowrap' }}>{t.date}</time>
+                  {(() => { const fx = STATUS_FX[t.status]; const tone = TONE[STATUS_TONE[t.status]]; return (
+                    <span className={`ksw-ib ${fx.cls}`} title={fx.title} style={{ background: tone.bg, color: tone.fg }}>
+                      <fx.Icon size={16} className={fx.iconCls} aria-hidden="true" />
+                    </span>
+                  ); })()}
                 </div>
                 <p style={{ margin: 0, fontSize: 15, fontWeight: 700, lineHeight: 1.3, color: T.ink }}>{t.title}</p>
                 <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.45, color: T.muted }}>{t.note}</p>
-                <span style={{ marginTop: 'auto', fontSize: 11, fontWeight: 700, color: T.blueText }}>{t.area}</span>
+                <span style={{ marginTop: 'auto', display: 'flex', justifyContent: 'space-between', width: '100%', fontSize: 11, fontWeight: 700, color: T.blueText }}>{t.area}<time style={{ fontWeight: 500, color: T.muted }}>{t.date}</time></span>
               </Card>
             )) : <Card><p style={{ margin: 0, fontSize: 13.5, color: T.muted }}>Поки немає тем із цим статусом.</p></Card>}
           </div>

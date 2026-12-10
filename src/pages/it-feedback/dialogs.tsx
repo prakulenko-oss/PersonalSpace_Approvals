@@ -2,9 +2,9 @@
 /* Погода в ІТ — форми «Оцінити систему» і «Залишити відгук» (inline-панелі в основній колонці,
    зручніше за модалку на мобільних) та модалка Service Desk. Атоми й токени Кабінету. */
 import { useRef, useState } from 'react';
-import { Check, ChevronRight, Info, LifeBuoy, Search, Star, X } from 'lucide-react';
-import { Card, CardTitle, Chip, GhostButton, PrimaryButton, T } from '../credit/ui';
-import { FaceButton } from './art';
+import { Check, ChevronLeft, ChevronRight, Info, LifeBuoy, Search, X } from 'lucide-react';
+import { Card, CardTitle, Chip, T } from '../credit/ui';
+import { ActionButton, FaceButton, KsStar } from './art';
 import { accessibleSystems, axes, catalog, catalogByName, fmt, getSystemRating, hasDemoAccess, ratingCount, systemRatingPeriods, types } from './data';
 
 const field = { width: '100%', boxSizing: 'border-box', borderRadius: 10, border: `1px solid ${T.line}`, padding: '10px 13px', fontSize: 14, fontFamily: 'inherit', color: T.ink, background: '#fff', outlineColor: T.blue };
@@ -24,17 +24,22 @@ const Note = ({ Icon = Info, children }) => (
 const ScoreBadge = ({ name }) => {
   const rating = getSystemRating(name);
   return rating
-    ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, borderRadius: 999, background: T.blue050, color: T.blueText, fontSize: 11.5, fontWeight: 700, padding: '3px 8px', whiteSpace: 'nowrap' }}><Star size={12} />{fmt(rating.mean)} із 5 · {ratingCount(rating.count)}</span>
+    ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, borderRadius: 999, background: T.blue050, color: T.blueText, fontSize: 11.5, fontWeight: 700, padding: '3px 8px', whiteSpace: 'nowrap' }}><KsStar size={12} />{fmt(rating.mean)} із 5 · {ratingCount(rating.count)}</span>
     : <span style={{ fontSize: 11.5, color: T.muted, whiteSpace: 'nowrap' }}>Недостатньо оцінок</span>;
 };
 
 /* ───── Каталог систем: пошук + «Мої / Усі» ───── */
+const PAGE_SIZE = 10;
 function Catalog({ selected, onSelect, optional }) {
   const [query, setQuery] = useState('');
   const [scope, setScope] = useState('mine');
+  const [page, setPage] = useState(0);
   const input = useRef(null);
   const filter = query.trim().toLocaleLowerCase('uk');
   const results = (scope === 'mine' ? accessibleSystems : catalogByName).filter(item => item.name.toLocaleLowerCase('uk').includes(filter));
+  const pages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
+  const current = Math.min(page, pages - 1);
+  const slice = results.slice(current * PAGE_SIZE, current * PAGE_SIZE + PAGE_SIZE);
   if (selected) {
     return (
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, borderRadius: 10, background: T.blue050, padding: '10px 12px' }}>
@@ -51,17 +56,17 @@ function Catalog({ selected, onSelect, optional }) {
       <Label hint={optional ? 'Без вибору системи — відгук про ІТ загалом.' : `Середня за 30 днів · ${systemRatingPeriods.month.dates}`}>{optional ? 'Система (необов’язково)' : 'Оберіть систему'}</Label>
       <div style={{ position: 'relative' }}>
         <Search size={15} style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', color: T.muted }} />
-        <input ref={input} type="text" value={query} placeholder="Пошук за назвою" onChange={e => setQuery(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') e.preventDefault(); }} style={{ ...field, paddingLeft: 32 }} />
+        <input ref={input} type="text" value={query} placeholder="Пошук за назвою" onChange={e => { setQuery(e.target.value); setPage(0); }} onKeyDown={e => { if (e.key === 'Enter') e.preventDefault(); }} style={{ ...field, paddingLeft: 32 }} />
       </div>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6 }} role="group" aria-label="Список систем">
-        <Chip active={scope === 'mine'} onClick={() => setScope('mine')}>Мої системи ({accessibleSystems.length})</Chip>
-        <Chip active={scope === 'all'} onClick={() => setScope('all')}>Усі системи ({catalog.length})</Chip>
+        <Chip active={scope === 'mine'} onClick={() => { setScope('mine'); setPage(0); }}>Мої системи ({accessibleSystems.length})</Chip>
+        <Chip active={scope === 'all'} onClick={() => { setScope('all'); setPage(0); }}>Усі системи ({catalog.length})</Chip>
         <span style={{ fontSize: 11.5, color: T.muted }}>{scope === 'all' ? 'Системи з демодоступом позначені «Є доступ».' : 'Нещодавно використані — першими.'}</span>
       </div>
       <div role="status" style={{ fontSize: 12, color: T.muted, minHeight: 15 }}>{filter ? (results.length ? `Знайдено: ${results.length}` : 'У цьому списку збігів немає — змініть запит або список.') : ''}</div>
-      {results.length > 0 && (
-        <ul style={{ listStyle: 'none', margin: 0, padding: 0, maxHeight: 'min(260px, 36dvh)', overflow: 'auto', border: `1px solid ${T.cardLine}`, borderRadius: 10 }} aria-label="Системи">
-          {results.map((item, i) => (
+      {slice.length > 0 && (
+        <ul style={{ listStyle: 'none', margin: 0, padding: 0, border: `1px solid ${T.cardLine}`, borderRadius: 10 }} aria-label="Системи">
+          {slice.map((item, i) => (
             <li key={item.name} style={{ borderTop: i ? `1px solid ${T.line}` : 'none' }}>
               <button type="button" onClick={() => onSelect(item.name)} style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto auto', alignItems: 'center', columnGap: 10, width: '100%', padding: '9px 11px', border: 'none', background: 'transparent', textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', color: T.ink }}
                 onMouseEnter={e => (e.currentTarget.style.background = '#f4fbff')} onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}>
@@ -77,6 +82,13 @@ function Catalog({ selected, onSelect, optional }) {
             </li>
           ))}
         </ul>
+      )}
+      {pages > 1 && (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8 }}>
+          <span style={{ marginRight: 'auto', fontSize: 12, color: T.muted, fontVariantNumeric: 'tabular-nums' }}>Сторінка {current + 1} з {pages} · систем: {results.length}</span>
+          <ActionButton onClick={() => setPage(current - 1)} disabled={current === 0} aria-label="Попередня сторінка"><ChevronLeft size={15} /></ActionButton>
+          <ActionButton onClick={() => setPage(current + 1)} disabled={current >= pages - 1} aria-label="Наступна сторінка"><ChevronRight size={15} /></ActionButton>
+        </div>
       )}
     </div>
   );
@@ -103,7 +115,7 @@ const Done = ({ title, onClose, extra }) => (
       </div>
     </div>
     {extra}
-    <div style={{ display: 'flex', justifyContent: 'flex-end' }}><PrimaryButton onClick={onClose}>Готово</PrimaryButton></div>
+    <div style={{ display: 'flex', justifyContent: 'flex-end' }}><ActionButton primary onClick={onClose}>Готово</ActionButton></div>
   </div>
 );
 
@@ -159,8 +171,8 @@ export function SystemPanel({ onClose }) {
           {system && <Note><strong>Від вашого імені: С. Хоменко (демо).</strong> {SIGN_NOTE.system}</Note>}
           {error && <p role="alert" style={{ margin: 0, fontSize: 12.5, fontWeight: 700, color: '#a21e26' }}>{error}</p>}
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-            <GhostButton onClick={onClose}>Скасувати</GhostButton>
-            <PrimaryButton onClick={submit} disabled={!system}>Зберегти оцінку</PrimaryButton>
+            <ActionButton onClick={onClose}>Скасувати</ActionButton>
+            <ActionButton primary onClick={submit} disabled={!system}>Зберегти оцінку</ActionButton>
           </div>
         </div>
       )}
@@ -199,8 +211,8 @@ export function FeedbackPanel({ onClose }) {
           </div>
           <Note><strong>Від вашого імені: С. Хоменко (демо).</strong> {SIGN_NOTE.feedback}</Note>
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-            <GhostButton onClick={onClose}>Скасувати</GhostButton>
-            <PrimaryButton onClick={submit}>Залишити відгук</PrimaryButton>
+            <ActionButton onClick={onClose}>Скасувати</ActionButton>
+            <ActionButton primary onClick={submit}>Залишити відгук</ActionButton>
           </div>
         </div>
       )}
@@ -225,7 +237,7 @@ export function DeskDialog({ open, onClose }) {
         </div>
         <p style={{ margin: '0 0 12px', fontSize: 14, lineHeight: 1.5, color: '#4a5b71' }}>Якщо сервіс не працює або потрібна термінова допомога — звертайтеся до Service Desk. Ця сторінка збирає відгуки, а не реєструє інциденти.</p>
         <Note Icon={LifeBuoy}>У прототипі посилання на внутрішній Service Desk ще не підключено.</Note>
-        <div style={{ marginTop: 16, display: 'flex', justifyContent: 'flex-end' }}><PrimaryButton onClick={onClose}>Зрозуміло</PrimaryButton></div>
+        <div style={{ marginTop: 16, display: 'flex', justifyContent: 'flex-end' }}><ActionButton primary onClick={onClose}>Зрозуміло</ActionButton></div>
       </div>
     </dialog>
   );

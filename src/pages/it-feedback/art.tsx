@@ -32,6 +32,20 @@ const CSS = `
   .ksw-target i,.ksw-target b{position:absolute;inset:0;margin:auto;border-radius:50%;pointer-events:none}
   .ksw-target i{width:6px;height:6px;background:#0072a8;animation:ksw-land .3s cubic-bezier(.18,.68,.28,1) both}
   .ksw-target b{width:17px;height:17px;border:2px solid #00A0E3;opacity:0;animation:ksw-ring .44s .18s ease-out both}
+  .ksw-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:10px;padding:9px 16px;font-size:13.5px;font-weight:700;font-family:inherit;cursor:pointer;transition:all .15s;background:#fff;color:#003f7d;border:1px solid #d7e5f2}
+  .ksw-btn:hover:not(:disabled){border-color:#00A0E3;background:#f4fbff;transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,160,227,.18)}
+  .ksw-btn:active:not(:disabled){transform:scale(.97)}
+  .ksw-btn:focus-visible{outline:2px solid #00A0E3;outline-offset:2px}
+  .ksw-btn:disabled{opacity:.45;cursor:not-allowed}
+  .ksw-btn-pri{background:#e6f6fd;border-color:#b6e4f8;color:#0072a8}
+  .ksw-btn-pri:hover:not(:disabled){background:#cfeefb;border-color:#00A0E3;box-shadow:0 4px 12px rgba(0,160,227,.25)}
+  .ksw-ib{position:relative;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;flex:none}
+  .ksw-ping::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid currentColor;opacity:.5;animation:ksw-ping 2.6s ease-out infinite}
+  @keyframes ksw-ping{0%{transform:scale(.72);opacity:.6}70%,100%{transform:scale(1.5);opacity:0}}
+  .ksw-spin{animation:ksw-spin 7s linear infinite}
+  @keyframes ksw-spin{to{transform:rotate(360deg)}}
+  .ksw-breathe{animation:ksw-breathe 2.8s ease-in-out infinite}
+  @keyframes ksw-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
   .ksw-hero{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.9fr) auto;gap:24px;align-items:center}
   .ksw-main-grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}
   .ksw-entry-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -43,7 +57,7 @@ const CSS = `
     .ksw-mood{border-left:0;border-top:1px solid #abcbe2;padding:12px 0 0}
   }
   @media(prefers-reduced-motion:reduce){
-    .ksw-action .ksw-bolt,.ksw-action .ksw-drops path,.ksw-action .ksw-cloud,.ksw-action .ksw-halo,.ksw-action .ksw-rays,.ksw-action .ksw-drift,.ksw-hop,.ksw-target i,.ksw-target b{animation:none!important}
+    .ksw-action .ksw-bolt,.ksw-action .ksw-drops path,.ksw-action .ksw-cloud,.ksw-action .ksw-halo,.ksw-action .ksw-rays,.ksw-action .ksw-drift,.ksw-hop,.ksw-target i,.ksw-target b,.ksw-ping::after,.ksw-spin,.ksw-breathe{animation:none!important}
     .ksw-target i{opacity:1}
     .ksw-face:hover{transform:none}
   }
@@ -154,6 +168,18 @@ export const FaceButton = ({ value, active, onClick, size = 56, labelPrefix = ''
     <Face value={value} size={size * 0.52} />
     <span style={{ fontSize: 11, fontWeight: 700 }}>{value}</span>
   </button>
+);
+
+/* Кнопки сторінки: прозора заливка, легка підсвітка при наведенні (консистентно з чипами) */
+export const ActionButton = ({ children, onClick, primary = false, disabled = false, type = 'button', ...rest }) => (
+  <button type={type} onClick={onClick} disabled={disabled} className={primary ? 'ksw-btn ksw-btn-pri' : 'ksw-btn'} {...rest}>{children}</button>
+);
+
+/* Зірочка у стилі лого Київстар — пʼятикутна з мʼякими кутами */
+export const KsStar = ({ size = 12 }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" style={{ flex: 'none' }}>
+    <path d="M12 2.8l2.7 5.7 6.2.8-4.6 4.3 1.2 6.1-5.5-3.1-5.5 3.1 1.2-6.1-4.6-4.3 6.2-.8z" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+  </svg>
 );
 
 /* Чип «Влучити в тему» з анімацією влучання (крапка + кільце) */
