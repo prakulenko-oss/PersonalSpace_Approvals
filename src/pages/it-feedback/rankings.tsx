@@ -3,7 +3,8 @@
    + колонка фактичної доступності з демо-моніторингу. Стиль таблиці — токени Кабінету. */
 import { useState } from 'react';
 import { ListOrdered } from 'lucide-react';
-import { Card, CardTitle, Chip, IconBubble, T } from '../credit/ui';
+import { Card, CardTitle, Chip, T } from '../credit/ui';
+import { IconTile } from './art';
 import { availabilityDates, availabilityPercent, demoAvailability } from './availability';
 import { fmt, getSystemRating, getSystemRatingChange, lowestRatedSystems, minimumSystemResponses, systemRatingPeriods } from './data';
 
@@ -22,7 +23,7 @@ export function Rankings() {
       <CardTitle
         title="Топ-10 систем із найнижчими оцінками"
         caption="Порівняйте оцінки у двох періодах і подивіться, як вони змінилися за місяць"
-        aside={<IconBubble Icon={ListOrdered} tone="blue" size={36} />}
+        aside={<IconTile Icon={ListOrdered} tone="blue" size={36} />}
       />
       <div style={{ margin: '16px 0 12px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
         <div style={{ display: 'flex', gap: 6 }} role="group" aria-label="Список систем">

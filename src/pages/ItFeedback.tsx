@@ -6,8 +6,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { BadgeCheck, BookOpen, Check, ChevronDown, CloudSun, Crosshair, Ear, Headset, LayoutGrid, MessageSquarePlus, RotateCcw, Settings, ShieldCheck, Sparkles, Wifi } from 'lucide-react';
 import { TopBar } from '../components/TopBar';
-import { Card, CardTitle, Chip, IconBubble, Pill, T, TONE } from './credit/ui';
-import { ActionButton, FaceButton, SCENES, TopicChip, WeatherArt, WifiMascot } from './it-feedback/art';
+import { Card, CardTitle, Chip, Pill, T, TONE } from './credit/ui';
+import { ActionButton, FaceButton, IconTile, SCENES, TopicChip, WeatherArt, WifiMascot } from './it-feedback/art';
 import { DeskDialog, FeedbackPanel, SystemPanel } from './it-feedback/dialogs';
 import { Rankings } from './it-feedback/rankings';
 import { average, axes, fmt, statuses, themes } from './it-feedback/data';
@@ -137,7 +137,7 @@ function WifiBreak() {
     <Card delay={160} style={{ padding: 0, overflow: 'hidden' }}>
       <button type="button" onClick={() => setOpen(v => !v)} aria-expanded={open}
         style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '14px 16px', border: 'none', background: 'transparent', cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left' }}>
-        <IconBubble Icon={Wifi} tone="mint" size={34} />
+        <IconTile Icon={Wifi} tone="mint" size={34} />
         <span style={{ minWidth: 0, flex: 1 }}>
           <span style={{ display: 'block', fontSize: 14.5, fontWeight: 700, color: T.ink }}>Пауза на хвилину</span>
           <span style={{ display: 'block', fontSize: 12.5, color: T.muted }}>Міні-гра: поверніть маскоту Wi-Fi</span>
@@ -217,7 +217,7 @@ export const ItFeedback = () => {
               <QuickRating onRate={rate} />
               <div className="ksw-entry-row">
                 <RailCard>
-                  <IconBubble Icon={LayoutGrid} tone="blue" size={38} />
+                  <IconTile Icon={LayoutGrid} tone="blue" size={38} />
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <p style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: T.ink }}>Оцінити конкретну систему</p>
                     <p style={{ margin: '2px 0 0', fontSize: 12.5, color: T.muted }}>4 критерії: {axes.join(' · ').toLowerCase()}</p>
@@ -225,7 +225,7 @@ export const ItFeedback = () => {
                   <ActionButton onClick={() => togglePanel('system')} aria-expanded={panel === 'system'}>{panel === 'system' ? 'Згорнути' : 'Обрати'}</ActionButton>
                 </RailCard>
                 <RailCard>
-                  <IconBubble Icon={MessageSquarePlus} tone="mint" size={38} />
+                  <IconTile Icon={MessageSquarePlus} tone="mint" size={38} />
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <p style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: T.ink }}>Залишити відгук</p>
                     <p style={{ margin: '2px 0 0', fontSize: 12.5, color: T.muted }}>Пропозиція, зауваження або подяка.</p>
@@ -238,7 +238,7 @@ export const ItFeedback = () => {
             </div>
             <div style={{ display: 'grid', gap: 14, alignContent: 'start' }}>
               <RailCard style={{ background: TONE.yellow.soft, border: `1px solid ${TONE.yellow.bg}`, boxShadow: 'none' }}>
-                <IconBubble Icon={Headset} tone="yellow" size={38} />
+                <IconTile Icon={Headset} tone="yellow" size={38} />
                 <div style={{ minWidth: 0, flex: 1 }}>
                   <p style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: T.ink }}>Щось не працює?</p>
                   <p style={{ margin: '2px 0 0', fontSize: 12.5, color: T.muted }}>Термінові проблеми й заявки — у Service Desk.</p>
@@ -249,7 +249,7 @@ export const ItFeedback = () => {
                 <BookOpen size={15} /> Порадник з ІТ <Pill tone="grey">У планах</Pill>
               </div>
               <RailCard style={{ alignItems: 'flex-start', background: '#f8fbff' }}>
-                <IconBubble Icon={ShieldCheck} tone="blue" size={34} />
+                <IconTile Icon={ShieldCheck} tone="blue" size={34} />
                 <div style={{ minWidth: 0 }}>
                   <p style={{ margin: 0, fontSize: 13.5, fontWeight: 700, color: T.ink }}>Як працює приватність</p>
                   <p style={{ margin: '4px 0 0', fontSize: 12.5, lineHeight: 1.5, color: '#4a5b71' }}>

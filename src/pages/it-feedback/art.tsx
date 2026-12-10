@@ -2,6 +2,7 @@
 /* Погода в ІТ — арт і дрібні візуальні атоми: погодна сцена банера (5 станів),
    смайли оцінок, маскот Wi-Fi. Стилі анімацій інжектуються раз (патерн credit/ui). */
 import { useId } from 'react';
+import { TONE } from '../credit/ui';
 
 /* ───────── Анімації сцени та маскота ───────── */
 const CSS = `
@@ -39,8 +40,8 @@ const CSS = `
   .ksw-btn:disabled{opacity:.45;cursor:not-allowed}
   .ksw-btn-pri{background:#e6f6fd;border-color:#b6e4f8;color:#0072a8}
   .ksw-btn-pri:hover:not(:disabled){background:#cfeefb;border-color:#00A0E3;box-shadow:0 4px 12px rgba(0,160,227,.25)}
-  .ksw-ib{position:relative;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;flex:none}
-  .ksw-ping::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid currentColor;opacity:.5;animation:ksw-ping 2.6s ease-out infinite}
+  .ksw-ib{position:relative;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;flex:none}
+  .ksw-ping::after{content:'';position:absolute;inset:0;border-radius:inherit;border:2px solid currentColor;opacity:.5;animation:ksw-ping 2.6s ease-out infinite}
   @keyframes ksw-ping{0%{transform:scale(.72);opacity:.6}70%,100%{transform:scale(1.5);opacity:0}}
   .ksw-spin{animation:ksw-spin 7s linear infinite}
   @keyframes ksw-spin{to{transform:rotate(360deg)}}
@@ -175,12 +176,22 @@ export const ActionButton = ({ children, onClick, primary = false, disabled = fa
   <button type={type} onClick={onClick} disabled={disabled} className={primary ? 'ksw-btn ksw-btn-pri' : 'ksw-btn'} {...rest}>{children}</button>
 );
 
-/* Зірочка у стилі лого Київстар — пʼятикутна з мʼякими кутами */
+/* Зірочка у стилі лого Київстар — гостра пʼятикутна, чистий fill без штриха (різкість на малих розмірах) */
 export const KsStar = ({ size = 12 }) => (
   <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" style={{ flex: 'none' }}>
-    <path d="M12 2.8l2.7 5.7 6.2.8-4.6 4.3 1.2 6.1-5.5-3.1-5.5 3.1 1.2-6.1-4.6-4.3 6.2-.8z" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+    <path d="M12 1.6l3.1 6.6 7.2.9-5.3 5 1.4 7.1-6.4-3.6-6.4 3.6 1.4-7.1-5.3-5 7.2-.9z" fill="currentColor" />
   </svg>
 );
+
+/* Плитка іконки з квадратним фоном (як у Просторі менеджера) */
+export const IconTile = ({ Icon, tone, size = 38 }) => {
+  const t = TONE[tone];
+  return (
+    <span style={{ display: 'inline-flex', flexShrink: 0, alignItems: 'center', justifyContent: 'center', borderRadius: 10, width: size, height: size, background: t.bg, color: t.fg }}>
+      <Icon size={size * 0.5} strokeWidth={2.1} />
+    </span>
+  );
+};
 
 /* Чип «Влучити в тему» з анімацією влучання (крапка + кільце) */
 export const TopicChip = ({ label, active, onClick, Icon }) => (
