@@ -80,7 +80,7 @@ export function BugHunt() {
         <IconTile Icon={Bug} tone="mint" size={34} />
         <span style={{ minWidth: 0, flex: 1 }}>
           <span style={{ display: 'block', fontSize: 14.5, fontWeight: 700, color: T.ink }}>Пауза на хвилину</span>
-          <span style={{ display: 'block', fontSize: 12.5, color: T.muted }}>«Пошук багів» — міні-сапер</span>
+          <span style={{ display: 'block', fontSize: 12.5, color: T.muted }}>«Пошук багів»</span>
         </span>
         <ChevronDown size={17} style={{ flexShrink: 0, color: T.muted, transition: 'transform .3s', transform: open ? 'rotate(180deg)' : undefined }} />
       </button>
